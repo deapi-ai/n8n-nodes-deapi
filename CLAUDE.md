@@ -16,7 +16,8 @@ This is an n8n community node package for integrating deAPI (AI model generation
 - `npm run dev` - Start n8n-node development mode
 
 ### Linting
-- `npx eslint nodes/ credentials/` - Run ESLint checks
+- `npm run lint` - Run ESLint checks (n8n community-node rules)
+- `npx @n8n/scan-community-package .` - Run the n8n verification scanner on the built package
 
 ### Testing
 - `npm test` - Run Jest tests
@@ -32,7 +33,7 @@ This is an n8n community node package for integrating deAPI (AI model generation
 This package implements two node types:
 
 1. **Deapi Node** (`nodes/Deapi/Deapi.node.ts`) - Regular execution node
-   - Supports multiple resources: image, video, audio, prompt
+   - Supports multiple resources: image, video, audio, prompt, text
    - Uses a router pattern to delegate to resource-specific operations
 
 2. **DeapiTrigger Node** (`nodes/Deapi/DeapiTrigger.node.ts`) - Webhook trigger node
@@ -197,4 +198,6 @@ This ensures the workflow only proceeds when the generation is actually complete
 - After every build, run the linter to catch any issues
 - Do not use external dependencies in any operation's implementation to satisfy the requirements of the linter
 - Resolution options vary by model and are conditionally displayed using `displayOptions`
-- Every generation operation always waits for completion via webhook - there is no option to skip waiting and get just the request_id
+- Every job-based operation waits for completion via webhook - there is no option to skip waiting and get just the request_id. The exception is Audio > Transcribe in Fast mode (`/audio/transcriptions/sync`, fast transcription for short audio clips), which returns the transcript in the same request. Do not hardcode its limits: the API states them in its 422 messages
+- Text results (transcription, OCR, video description, embeddings) are read from `result_url` on `job.completed` (see `helpers/job-result.ts`)
+- Multipart booleans are sent as `1` / `0` (the form encoding the API validator accepts)
