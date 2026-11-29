@@ -22,7 +22,7 @@ To use this node, you need to configure the following credentials:
 | Field | Description |
 |-------|-------------|
 | **API Key** | Your deAPI API key. Get it from the [deAPI Quickstart Guide](https://docs.deapi.ai/quickstart#2-obtain-your-api-key). |
-| **Webhook Secret** | Secret used to verify webhook signatures. Configure it at [deAPI Webhook Settings](https://deapi.ai/settings/webhooks). |
+| **Webhook Secret** | Secret used to verify webhook signatures. Configure it at [deAPI Webhook Settings](https://app.deapi.ai/settings/webhooks). |
 
 ## Operations
 
@@ -38,10 +38,10 @@ To use this node, you need to configure the following credentials:
 
 | Operation | Description | Models |
 |-----------|-------------|--------|
-| **Generate** | Generate a video from text or image(s) | LTX-Video 0.9.8, LTX-2 19B, LTX-2.3 22B |
-| **Generate From Audio** | Generate a video conditioned on an audio file and text prompt | LTX-2 22B |
+| **Generate** | Generate a video from text or image(s) | LTX-Video 0.9.8, LTX-2.3 22B |
+| **Generate From Audio** | Generate a video conditioned on an audio file and text prompt | LTX-2.3 22B |
 | **Replace Person in Video** | Replace a person in a video with a character from a reference image | Wan2.2-Animate 14B |
-| **Transcribe** | Transcribe video to text (YouTube, Twitch, X, Kick URLs or file upload) | Whisper Large V3 |
+| **Transcribe** | Transcribe video to text (YouTube, X, Twitch, Kick, TikTok, Instagram URLs or file upload) | Whisper Large V3 (CTranslate2) |
 | **Upscale** | Upscale video resolution using AI super-resolution | RealESRGAN Video, FlashVSR Tiny |
 
 ### Audio
@@ -50,14 +50,14 @@ To use this node, you need to configure the following credentials:
 |-----------|-------------|--------|
 | **Clone a Voice** | Clone a voice from a reference audio and generate speech | Qwen3 TTS VoiceClone |
 | **Generate a Speech** | Convert text to speech audio | Kokoro, Chatterbox, Qwen3 TTS Custom Voice, Qwen3 TTS Voice Design |
-| **Transcribe** | Transcribe audio file to text | Whisper Large V3 |
+| **Transcribe** | Transcribe audio file to text | Whisper Large V3 (CTranslate2) |
 
 ### Prompt
 
 | Operation | Description |
 |-----------|-------------|
-| **Image Prompt Booster** | Optimize a prompt for text-to-image generation |
-| **Video Prompt Booster** | Optimize a prompt for text/image-to-video generation |
+| **Image Prompt Booster** | Optimize a prompt for a text-to-image model (choose the target model) |
+| **Video Prompt Booster** | Optimize a prompt for a text/image-to-video model (choose the target model) |
 
 ## How It Works
 
@@ -69,6 +69,12 @@ Generation operations (image, video, transcription) use a webhook-based waiting 
 4. The workflow resumes with the generated content (binary file or text)
 
 This approach ensures efficient resource usage - the workflow doesn't actively poll for results.
+
+Transcription results come back as JSON fields: `transcription` (plain text) and, when available,
+`language` and `segments` (with timestamps). The transcript file is attached as binary data too.
+
+The node uses the deAPI [API v2](https://docs.deapi.ai/api/v2/overview). See
+[`docs/api-v2-migration.md`](docs/api-v2-migration.md) for what changed from API v1.
 
 ## Compatibility
 

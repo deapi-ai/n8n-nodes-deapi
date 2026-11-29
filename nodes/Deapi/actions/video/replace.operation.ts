@@ -287,7 +287,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	const boundary = `----n8nFormBoundary${Date.now()}`;
 	const body = generateFormdataBody(boundary, request);
 
-	await apiRequest.call(this, 'POST', '/videos/replace', {
+	await apiRequest.call(this, 'POST', '/videos/replacements', {
 		headers: {
 			'Content-Type': `multipart/form-data; boundary=${boundary}`,
 		},

@@ -514,7 +514,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	}
 
 	// Submit the request to deAPI
-	await apiRequest.call(this, 'POST', '/txt2audio', { body });
+	await apiRequest.call(this, 'POST', '/audio/speech', { body });
 
 	// Return the current input data
 	// When the webhook is called, the webhook() method will provide the actual output

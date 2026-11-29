@@ -15,6 +15,7 @@ import * as prompt from './actions/prompt';
 import { router } from './actions/router';
 import { verifyWebhookSignature } from './helpers/webhook-verification';
 import { downloadAndPrepareBinaryData } from './helpers/binary-data';
+import { TEXT_RESULT_OPERATIONS, fetchTextResult, parseTextResult } from './helpers/job-result';
 
 export class Deapi implements INodeType {
 	description: INodeTypeDescription = {
@@ -130,6 +131,22 @@ export class Deapi implements INodeType {
 		if (event === 'job.completed') {
 			const data = body.data as IDataObject;
 			const resultUrl = data.result_url as string | undefined;
+
+			// Text results (transcripts, OCR, descriptions, embeddings): put the content into the item
+			const operationKey = `${this.getNodeParameter('resource', '')}:${this.getNodeParameter('operation', '')}`;
+			if (TEXT_RESULT_OPERATIONS.has(operationKey)) {
+				const { raw, binary } = await fetchTextResult(this, data);
+				const response: INodeExecutionData = {
+					json: { ...data, ...parseTextResult(operationKey, raw) },
+					pairedItem: { item: 0 },
+				};
+				if (binary) {
+					response.binary = { data: binary };
+				}
+				return {
+					workflowData: [[response]],
+				};
+			}
 
 			if (resultUrl) {
 				// Download and prepare binary data

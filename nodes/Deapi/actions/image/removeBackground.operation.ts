@@ -85,7 +85,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	const boundary = `----n8nFormBoundary${Date.now()}`;
 	const body = generateFormdataBody(boundary, request);
 
-	await apiRequest.call(this, 'POST', '/img-rmbg', {
+	await apiRequest.call(this, 'POST', '/images/background-removals', {
 		headers: {
 			'Content-Type': `multipart/form-data; boundary=${boundary}`,
 		},

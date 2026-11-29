@@ -71,10 +71,6 @@ const properties: INodeProperties[] = [
 				value: 'Ltxv_13B_0_9_8_Distilled_FP8',
 			},
 			{
-				name: 'LTX-2 19B Distilled FP8',
-				value: 'Ltx2_19B_Dist_FP8',
-			},
-			{
 				name: 'LTX-2.3 22B Distilled INT8',
 				value: 'Ltx2_3_22B_Dist_INT8',
 			},
@@ -152,7 +148,7 @@ const properties: INodeProperties[] = [
 				},
 				displayOptions: {
 					show: {
-						'/model': ['Ltx2_19B_Dist_FP8', 'Ltx2_3_22B_Dist_INT8'],
+						'/model': ['Ltx2_3_22B_Dist_INT8'],
 					},
 				},
 				default: 120,
@@ -267,7 +263,7 @@ const properties: INodeProperties[] = [
 				],
 				displayOptions: {
 					show: {
-						'/model': ['Ltx2_19B_Dist_FP8', 'Ltx2_3_22B_Dist_INT8'],
+						'/model': ['Ltx2_3_22B_Dist_INT8'],
 						'/ratio': ['landscape'],
 					},
 				},
@@ -290,7 +286,7 @@ const properties: INodeProperties[] = [
 				],
 				displayOptions: {
 					show: {
-						'/model': ['Ltx2_19B_Dist_FP8', 'Ltx2_3_22B_Dist_INT8'],
+						'/model': ['Ltx2_3_22B_Dist_INT8'],
 						'/ratio': ['portrait'],
 					},
 				},
@@ -317,7 +313,7 @@ const properties: INodeProperties[] = [
 				],
 				displayOptions: {
 					show: {
-						'/model': ['Ltx2_19B_Dist_FP8', 'Ltx2_3_22B_Dist_INT8'],
+						'/model': ['Ltx2_3_22B_Dist_INT8'],
 						'/ratio': ['square'],
 					},
 				},
@@ -367,7 +363,9 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 
 	const source = this.getNodeParameter('source', i) as 'text' | 'image';
 	const prompt = this.getNodeParameter('prompt', i) as string;
-	const model = this.getNodeParameter('model', i) as Model;
+	// LTX-2 19B is no longer offered; workflows saved with it run on LTX-2.3 22B (same sizes and frames)
+	const selectedModel = this.getNodeParameter('model', i) as Model;
+	const model: Model = selectedModel === 'Ltx2_19B_Dist_FP8' ? 'Ltx2_3_22B_Dist_INT8' : selectedModel;
 	const ratio = this.getNodeParameter('ratio', i) as Ratio;
 	const options = this.getNodeParameter('options', i);
 
@@ -376,7 +374,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 
 	// FPS, steps, guidance
 	let fps, steps, guidance;
-	if (model === 'Ltx2_19B_Dist_FP8' || model === 'Ltx2_3_22B_Dist_INT8') {
+	if (model === 'Ltx2_3_22B_Dist_INT8') {
 		fps = 24;
 		steps = 8;
 		guidance = 1.0;
@@ -398,17 +396,14 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	if (size == null) {
 		switch (`${model}-${ratio}`) {
 			case 'Ltx2_3_22B_Dist_INT8-square':
-			case 'Ltx2_19B_Dist_FP8-square':
 				width = 768;
 				height = 768;
 				break;
 			case 'Ltx2_3_22B_Dist_INT8-landscape':
-			case 'Ltx2_19B_Dist_FP8-landscape':
 				width = 1024;
 				height = 576;
 				break;
 			case 'Ltx2_3_22B_Dist_INT8-portrait':
-			case 'Ltx2_19B_Dist_FP8-portrait':
 				width = 720;
 				height = 900;
 				break;
@@ -477,7 +472,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 			webhook_url: webhookUrl,
 		};
 
-		await apiRequest.call(this, 'POST', '/txt2video', { body });
+		await apiRequest.call(this, 'POST', '/videos/generations', { body });
 	} else {
 		// Image-to-video: use multipart form-data
 		const firstFrame = this.getNodeParameter('firstFrame', i) as string;
@@ -516,7 +511,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		const boundary = `----n8nFormBoundary${Date.now()}`;
 		const body = generateFormdataBody(boundary, request);
 
-		await apiRequest.call(this, 'POST', '/img2video', {
+		await apiRequest.call(this, 'POST', '/videos/animations', {
 			headers: {
 				'Content-Type': `multipart/form-data; boundary=${boundary}`,
 			},

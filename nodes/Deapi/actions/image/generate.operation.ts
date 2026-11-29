@@ -518,7 +518,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	};
 
 	// Submit the request to deAPI
-	await apiRequest.call(this, 'POST', '/txt2img', { body });
+	await apiRequest.call(this, 'POST', '/images/generations', { body });
 
 	// Return the current input data
 	// When the webhook is called, the webhook() method will provide the actual output

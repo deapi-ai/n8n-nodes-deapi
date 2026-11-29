@@ -60,7 +60,7 @@ The `nodes/Deapi/actions/router.ts` file:
 
 All API communication goes through `nodes/Deapi/transport/index.ts`:
 - `apiRequest()` function handles authentication and request formatting
-- Base URL: `https://api.deapi.ai/api/v1/client`
+- Base URL: `https://api.deapi.ai/api/v2` (API v2; v1 is retired). Every request sends `Accept: application/json`
 - Uses n8n's `httpRequestWithAuthentication` helper
 - Credentials referenced by name: `deApi`
 

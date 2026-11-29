@@ -5,10 +5,12 @@ import {
 	updateDisplayOptions,
 } from 'n8n-workflow';
 
-import type { AudioFileToTextRequest } from '../../helpers/interfaces';
+import type { TranscriptionFileRequest } from '../../helpers/interfaces';
 import { apiRequest } from '../../transport';
 import { getBinaryDataFile } from '../../helpers/binary-data';
 import { generateFormdataBody } from '../../helpers/formdata';
+import { TRANSCRIPTION_MODEL } from '../../helpers/constants';
+import { waitForWebhook } from '../../helpers/wait';
 
 const properties: INodeProperties[] = [
 	{
@@ -19,7 +21,7 @@ const properties: INodeProperties[] = [
 		default: 'data',
 		placeholder: 'e.g. data',
 		description:
-			'The name of the binary field containing the audio file. Supported formats: AAC, MP3, OGG, WAV, WebM, FLAC. Max 10 MB.',
+			'The name of the binary field containing the audio file. Supported formats: AAC, MP3, MP4/M4A, OGG, WAV, WebM, FLAC.',
 	},
 	{
 		displayName: 'Include Timestamps',
@@ -36,6 +38,24 @@ const properties: INodeProperties[] = [
 		type: 'collection',
 		default: {},
 		options: [
+			{
+				displayName: 'Timestamp Level',
+				name: 'timestampLevel',
+				type: 'options',
+				description:
+					'Granularity of the timestamps when Include Timestamps is on. Word-level timestamps cost more on some models.',
+				options: [
+					{
+						name: 'Segment',
+						value: 'segment',
+					},
+					{
+						name: 'Word',
+						value: 'word',
+					},
+				],
+				default: 'segment',
+			},
 			{
 				displayName: 'Wait Timeout',
 				name: 'waitTimeout',
@@ -66,17 +86,12 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	const includeTimestamps = this.getNodeParameter('includeTimestamps', i) as boolean;
 	const options = this.getNodeParameter('options', i);
 
+	const timestampLevel = includeTimestamps
+		? ((options.timestampLevel as string | undefined) ?? undefined)
+		: undefined;
+
 	const waitTimeout = (options.waitTimeout as number | undefined) ?? 120;
-
-	// Calculate wait time (convert seconds to milliseconds)
-	const waitTill = new Date(Date.now() + waitTimeout * 1000);
-
-	// Put execution to wait FIRST - this registers the waiting webhook
-	await this.putExecutionToWait(waitTill);
-
-	// Construct the webhook URL for deAPI to call back
-	const resumeUrl = this.evaluateExpression('{{ $execution.resumeUrl }}', i) as string;
-	const webhookUrl = `${resumeUrl}/webhook`;
+	const webhookUrl = await waitForWebhook(this, i, waitTimeout);
 
 	const { fileContent, contentType, filename } = await getBinaryDataFile(
 		this,
@@ -84,21 +99,23 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		binaryPropertyName,
 	);
 
-	const request: AudioFileToTextRequest = {
-		audio: {
+	const request: TranscriptionFileRequest = {
+		source_file: {
 			filename: filename || 'audio',
 			contentType,
 			content: fileContent,
 		},
+		model: TRANSCRIPTION_MODEL,
 		include_ts: includeTimestamps,
-		model: 'WhisperLargeV3',
+		ts_level: timestampLevel,
+		return_result_in_response: true,
 		webhook_url: webhookUrl,
 	};
 
 	const boundary = `----n8nFormBoundary${Date.now()}`;
 	const body = generateFormdataBody(boundary, request);
 
-	await apiRequest.call(this, 'POST', '/audiofile2txt', {
+	await apiRequest.call(this, 'POST', '/audio/transcriptions', {
 		headers: {
 			'Content-Type': `multipart/form-data; boundary=${boundary}`,
 		},
@@ -117,3 +134,4 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		},
 	];
 }
+

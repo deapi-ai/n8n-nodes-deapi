@@ -307,7 +307,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	const boundary = `----n8nFormBoundary${Date.now()}`;
 	const body = generateFormdataBody(boundary, request);
 
-	await apiRequest.call(this, 'POST', '/aud2video', {
+	await apiRequest.call(this, 'POST', '/videos/audio-syncs', {
 		headers: {
 			'Content-Type': `multipart/form-data; boundary=${boundary}`,
 		},

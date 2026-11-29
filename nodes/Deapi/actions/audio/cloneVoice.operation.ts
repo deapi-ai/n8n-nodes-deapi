@@ -150,7 +150,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	const body = generateFormdataBody(boundary, request);
 
 	// Submit the request to deAPI
-	await apiRequest.call(this, 'POST', '/txt2audio', {
+	await apiRequest.call(this, 'POST', '/audio/speech', {
 		headers: {
 			'Content-Type': `multipart/form-data; boundary=${boundary}`,
 		},

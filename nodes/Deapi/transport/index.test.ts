@@ -22,7 +22,8 @@ describe('deAPI transport', () => {
 			'deApi',
 			{
 				method: 'GET',
-				url: 'https://api.deapi.ai/api/v1/client/models',
+				url: 'https://api.deapi.ai/api/v2/models',
+				headers: { Accept: 'application/json' },
 				json: true,
 				qs: {
 					per_page: 15,
@@ -45,6 +46,7 @@ describe('deAPI transport', () => {
 			{
 				method: 'GET',
 				url: 'https://example.com/override',
+				headers: { Accept: 'application/json' },
 				json: true,
 				returnFullResponse: true,
 			},
@@ -63,8 +65,9 @@ describe('deAPI transport', () => {
 			'deApi',
 			{
 				method: 'POST',
-				url: 'https://api.deapi.ai/api/v1/client/jobs',
+				url: 'https://api.deapi.ai/api/v2/jobs',
 				json: true,
+				headers: { Accept: 'application/json' },
 				body: {
 					prompt: 'A beautiful sunset',
 					model: 'flux-dev',
@@ -85,9 +88,10 @@ describe('deAPI transport', () => {
 			'deApi',
 			{
 				method: 'POST',
-				url: 'https://api.deapi.ai/api/v1/client/jobs',
+				url: 'https://api.deapi.ai/api/v2/jobs',
 				json: true,
 				headers: {
+					Accept: 'application/json',
 					'Content-Type': 'multipart/form-data',
 					'X-Custom': 'value',
 				},
@@ -101,7 +105,7 @@ describe('deAPI transport', () => {
 		executeFunctionsMock.helpers.httpRequestWithAuthentication.mockRejectedValue(rateLimitError);
 
 		await expect(apiRequest.call(executeFunctionsMock, 'GET', '/models')).rejects.toThrow(
-			'Rate limit exceeded. Upgrade to Premium at https://deapi.ai/billing to remove daily caps.',
+			'Rate limit exceeded. Upgrade to Premium at https://app.deapi.ai/billing to remove daily caps.',
 		);
 	});
 

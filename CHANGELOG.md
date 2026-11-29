@@ -1,5 +1,20 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- The node now calls the deAPI API v2 (`https://api.deapi.ai/api/v2`) instead of the retired API v1. Operation names and parameters stay the same, except where noted below. See `docs/api-v2-migration.md`.
+- Transcription uses `WhisperLargeV3Ct2`; the old `WhisperLargeV3` model is retired and was rejected by the API.
+- Transcription results now include `transcription` (plain text) and, when available, `language` and `segments` in the output JSON. The transcript file is still attached as binary data.
+- Video and audio transcription accept a Timestamp Level option (segment or word).
+- Multipart booleans are sent as `1` / `0`.
+- Dashboard links point to `app.deapi.ai` (webhook settings, billing).
+- The credential test calls `GET /api/v2/key`.
+
+### Breaking
+- Image and Video Prompt Booster: the API v1 boosters were removed upstream. Both operations now call the unified prompt booster and take a new **Target Model** parameter (defaults: FLUX.2 Klein 4B for images, LTX-2.3 22B for video). The booster returns 422 for a model without a prompt guide.
+- Video Generate: LTX-2 19B is no longer offered and was removed from the list. Workflows that still select it run on LTX-2.3 22B.
+
 ## [0.4.0] - 2026-04-29
 
 ### Added

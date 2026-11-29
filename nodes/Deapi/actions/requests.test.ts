@@ -1,0 +1,195 @@
+/* eslint-disable @n8n/community-nodes/no-restricted-imports */
+import { mockDeep } from 'jest-mock-extended';
+import type { IBinaryData, IDataObject, IExecuteFunctions, IHttpRequestOptions } from 'n8n-workflow';
+
+import * as audio from './audio';
+import * as image from './image';
+import * as prompt from './prompt';
+import * as video from './video';
+
+/** Builds an execute-functions mock that answers getNodeParameter from `params`. */
+function createContext(params: Record<string, unknown>, response: unknown = { data: { request_id: 'r1' } }) {
+	const ctx = mockDeep<IExecuteFunctions>();
+	(ctx.getNodeParameter as jest.Mock).mockImplementation(
+		(name: string, _i: number, fallback?: unknown) => (name in params ? params[name] : fallback),
+	);
+	ctx.getInputData.mockReturnValue([{ json: { in: 1 } }]);
+	ctx.evaluateExpression.mockReturnValue('https://n8n.example.com/webhook-waiting/42');
+	ctx.helpers.assertBinaryData.mockReturnValue({
+		fileName: 'clip.mp3',
+		mimeType: 'audio/mpeg',
+	} as IBinaryData);
+	ctx.helpers.getBinaryDataBuffer.mockResolvedValue(Buffer.from('file-bytes'));
+	ctx.helpers.httpRequestWithAuthentication.mockResolvedValue(response);
+	return ctx;
+}
+
+function lastRequest(ctx: ReturnType<typeof createContext>): IHttpRequestOptions {
+	const calls = ctx.helpers.httpRequestWithAuthentication.mock.calls;
+	expect(calls.length).toBeGreaterThan(0);
+	const [credential, options] = calls[calls.length - 1];
+	expect(credential).toBe('deApi');
+	return options as IHttpRequestOptions;
+}
+
+function multipartText(options: IHttpRequestOptions): string {
+	return (options.body as Buffer).toString();
+}
+
+function field(body: string, name: string): string | undefined {
+	const match = new RegExp(`name="${name.replace(/[[\]]/g, '\\$&')}"\\r\\n\\r\\n([^\\r]*)\\r\\n`).exec(
+		body,
+	);
+	return match?.[1];
+}
+
+describe('API v2 requests', () => {
+	describe('audio transcription (asynchronous)', () => {
+		it('should upload the file to /audio/transcriptions with the current Whisper model', async () => {
+			const ctx = createContext({
+				binaryPropertyName: 'data',
+				includeTimestamps: true,
+				options: { timestampLevel: 'word' },
+			});
+
+			const result = await audio.transcribe.execute.call(ctx, 0);
+
+			const options = lastRequest(ctx);
+			expect(options.method).toBe('POST');
+			expect(options.url).toBe('https://api.deapi.ai/api/v2/audio/transcriptions');
+			const body = multipartText(options);
+			expect(body).toContain('name="source_file"; filename="clip.mp3"');
+			expect(field(body, 'model')).toBe('WhisperLargeV3Ct2');
+			expect(field(body, 'include_ts')).toBe('1');
+			expect(field(body, 'ts_level')).toBe('word');
+			expect(field(body, 'return_result_in_response')).toBe('1');
+			expect(field(body, 'webhook_url')).toBe('https://n8n.example.com/webhook-waiting/42/webhook');
+			expect(body).not.toContain('WhisperLargeV3\r\n');
+			expect(ctx.putExecutionToWait).toHaveBeenCalled();
+			expect(result).toEqual([{ json: { in: 1 }, pairedItem: { item: 0 } }]);
+		});
+
+		it('should not send ts_level without timestamps', async () => {
+			const ctx = createContext({
+				binaryPropertyName: 'data',
+				includeTimestamps: false,
+				options: { timestampLevel: 'word' },
+			});
+
+			await audio.transcribe.execute.call(ctx, 0);
+
+			const body = multipartText(lastRequest(ctx));
+			expect(field(body, 'include_ts')).toBe('0');
+			expect(body).not.toContain('name="ts_level"');
+		});
+	});
+
+	describe('video transcription', () => {
+		it('should send a URL as JSON source_url', async () => {
+			const ctx = createContext({
+				source: 'url',
+				videoUrl: 'https://www.youtube.com/watch?v=abc',
+				includeTimestamps: true,
+				options: {},
+			});
+
+			await video.transcribe.execute.call(ctx, 0);
+
+			const options = lastRequest(ctx);
+			expect(options.url).toBe('https://api.deapi.ai/api/v2/audio/transcriptions');
+			expect(options.body).toEqual({
+				source_url: 'https://www.youtube.com/watch?v=abc',
+				model: 'WhisperLargeV3Ct2',
+				include_ts: true,
+				return_result_in_response: true,
+				webhook_url: 'https://n8n.example.com/webhook-waiting/42/webhook',
+			});
+		});
+
+		it('should upload a file as source_file', async () => {
+			const ctx = createContext({
+				source: 'binary',
+				binaryPropertyName: 'data',
+				includeTimestamps: false,
+				options: {},
+			});
+
+			await video.transcribe.execute.call(ctx, 0);
+
+			const options = lastRequest(ctx);
+			expect(options.url).toBe('https://api.deapi.ai/api/v2/audio/transcriptions');
+			const body = multipartText(options);
+			expect(body).toContain('name="source_file"');
+			expect(body).not.toContain('name="video"');
+			expect(field(body, 'model')).toBe('WhisperLargeV3Ct2');
+		});
+	});
+
+	describe('prompt boosters', () => {
+		it('should boost an image prompt for the selected model', async () => {
+			const ctx = createContext(
+				{ prompt: 'a red car', targetModel: 'Flux1schnell', options: {} },
+				{ prompt: 'A glossy red sports car', negative_prompt: null },
+			);
+
+			const result = await prompt.boostImage.execute.call(ctx, 0);
+
+			const options = lastRequest(ctx);
+			expect(options.url).toBe('https://api.deapi.ai/api/v2/prompts/enhancements');
+			const body = multipartText(options);
+			expect(field(body, 'prompt')).toBe('a red car');
+			expect(field(body, 'type')).toBe('images.generations');
+			expect(field(body, 'model_slug')).toBe('Flux1schnell');
+			expect(body).not.toContain('name="negative_prompt"');
+			expect(result).toEqual([
+				{ json: { prompt: 'A glossy red sports car', negative_prompt: null }, pairedItem: { item: 0 } },
+			]);
+		});
+
+		it('should boost a video prompt and parse a string response', async () => {
+			const ctx = createContext(
+				{ prompt: 'a cat runs', options: { negativePrompt: 'blurry' } },
+				JSON.stringify({ data: { prompt: 'A tabby cat sprints', negative_prompt: 'blurry, noise' } }),
+			);
+
+			const result = await prompt.boostVideo.execute.call(ctx, 0);
+
+			const body = multipartText(lastRequest(ctx));
+			expect(field(body, 'type')).toBe('videos.generations');
+			expect(field(body, 'model_slug')).toBe('Ltx2_3_22B_Dist_INT8');
+			expect(field(body, 'negative_prompt')).toBe('blurry');
+			expect((result[0].json as IDataObject).prompt).toBe('A tabby cat sprints');
+		});
+	});
+
+	describe('endpoints', () => {
+		it('should generate images at /images/generations', async () => {
+			const ctx = createContext({
+				prompt: 'a lake',
+				model: 'Flux1schnell',
+				ratio: 'square',
+				options: {},
+			});
+
+			await image.generate.execute.call(ctx, 0);
+
+			expect(lastRequest(ctx).url).toBe('https://api.deapi.ai/api/v2/images/generations');
+		});
+
+		it('should run a retired LTX-2 19B selection on LTX-2.3 22B', async () => {
+			const ctx = createContext({
+				source: 'text',
+				prompt: 'a lake',
+				model: 'Ltx2_19B_Dist_FP8',
+				ratio: 'square',
+				options: {},
+			});
+
+			await video.generate.execute.call(ctx, 0);
+
+			const options = lastRequest(ctx);
+			expect(options.url).toBe('https://api.deapi.ai/api/v2/videos/generations');
+			expect((options.body as IDataObject).model).toBe('Ltx2_3_22B_Dist_INT8');
+		});
+	});
+});

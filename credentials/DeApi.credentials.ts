@@ -34,7 +34,7 @@ export class DeApi implements ICredentialType {
 			required: true,
 			default: '',
 			description:
-				'Secret to verify signature from deAPI webhooks. <a href="https://deapi.ai/settings/webhooks" target="_blank">Get your webhook secret</a>',
+				'Secret to verify signature from deAPI webhooks. <a href="https://app.deapi.ai/settings/webhooks" target="_blank">Get your webhook secret</a>',
 		},
 	];
 
@@ -49,8 +49,8 @@ export class DeApi implements ICredentialType {
 
 	test: ICredentialTestRequest = {
 		request: {
-			baseURL: 'https://api.deapi.ai/api/v1/client',
-			url: '/models?per_page=15&page=1',
+			baseURL: 'https://api.deapi.ai/api/v2',
+			url: '/key',
 			headers: {
 				Accept: 'application/json',
 			},

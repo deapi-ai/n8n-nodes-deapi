@@ -170,7 +170,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	const boundary = `----n8nFormBoundary${Date.now()}`;
 	const body = generateFormdataBody(boundary, request);
 
-	await apiRequest.call(this, 'POST', '/vid-upscale', {
+	await apiRequest.call(this, 'POST', '/videos/upscales', {
 		headers: {
 			'Content-Type': `multipart/form-data; boundary=${boundary}`,
 		},

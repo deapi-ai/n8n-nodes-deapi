@@ -3,7 +3,7 @@
 	"nodes": [
 		{
 			"parameters": {
-				"content": "# How to run the deAPI action node\n1. Add any operation from the deAPI action node from the right panel.\n2.  In the node details, go to the first field \"Credential to connect with\".\n3. From the dropdown list, select \"create new credential\".\n4. Enter your API Key. https://docs.deapi.ai/quickstart#2-obtain-your-api-key\n5. Enter your Webhook Secret. https://deapi.ai/settings/webhooks\n6. Save - save the credential.\n7. In the node details, fill in the required fields for the specific operation.",
+				"content": "# How to run the deAPI action node\n1. Add any operation from the deAPI action node from the right panel.\n2.  In the node details, go to the first field \"Credential to connect with\".\n3. From the dropdown list, select \"create new credential\".\n4. Enter your API Key. https://docs.deapi.ai/quickstart#2-obtain-your-api-key\n5. Enter your Webhook Secret. https://app.deapi.ai/settings/webhooks\n6. Save - save the credential.\n7. In the node details, fill in the required fields for the specific operation.",
 				"height": 736,
 				"width": 384
 			},
@@ -14,7 +14,7 @@
 		},
 		{
 			"parameters": {
-				"content": "# How to run the deAPI webhook trigger node\n1. Add any deAPI trigger from the right panel.\n2. In the node details, go to the first field \"Credential to connect with\".\n3. From the dropdown list, select \"create new credential\".\n4. Enter your API Key.\nhttps://docs.deapi.ai/quickstart#2-obtain-your-api-key\n5. Enter your Webhook Secret. https://deapi.ai/settings/webhooks\n6. Save - save the credential.\n7. Fill in the \"Trigger On\" field.\n8. Expand \"Webhook URLs\".\n9. Copy the URL after selecting \"TEST URL\".\n10. Paste the URL as the value of the \"webhook_url\" field in an external request.\nhttps://docs.deapi.ai/execution-modes-and-integrations/webhooks#per-request-override\n11. Press \"Execute workflow\" on the trigger node to start listening.\n\n**After sending such a request, the triggering node should react when the transition to the selected job state occurs.**",
+				"content": "# How to run the deAPI webhook trigger node\n1. Add any deAPI trigger from the right panel.\n2. In the node details, go to the first field \"Credential to connect with\".\n3. From the dropdown list, select \"create new credential\".\n4. Enter your API Key.\nhttps://docs.deapi.ai/quickstart#2-obtain-your-api-key\n5. Enter your Webhook Secret. https://app.deapi.ai/settings/webhooks\n6. Save - save the credential.\n7. Fill in the \"Trigger On\" field.\n8. Expand \"Webhook URLs\".\n9. Copy the URL after selecting \"TEST URL\".\n10. Paste the URL as the value of the \"webhook_url\" field in an external request.\nhttps://docs.deapi.ai/execution-modes-and-integrations/webhooks#per-request-override\n11. Press \"Execute workflow\" on the trigger node to start listening.\n\n**After sending such a request, the triggering node should react when the transition to the selected job state occurs.**",
 				"height": 736,
 				"width": 432
 			},

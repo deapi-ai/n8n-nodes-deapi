@@ -5,8 +5,10 @@ import {
 	updateDisplayOptions,
 } from 'n8n-workflow';
 
-import type { ImagePromptBoosterRequest, BoosterResponse } from '../../helpers/interfaces';
+import type { PromptEnhancementRequest } from '../../helpers/interfaces';
 import { apiRequest } from '../../transport';
+import { generateFormdataBody } from '../../helpers/formdata';
+import { unwrapResponse } from '../../helpers/response';
 
 const properties: INodeProperties[] = [
 	{
@@ -20,6 +22,27 @@ const properties: INodeProperties[] = [
 		typeOptions: {
 			rows: 1,
 		},
+	},
+	{
+		displayName: 'Target Model',
+		name: 'targetModel',
+		type: 'options',
+		description: 'The image model the prompt is written for. The booster follows its prompt guide.',
+		options: [
+			{
+				name: 'FLUX.2 Klein 4B BF16',
+				value: 'Flux_2_Klein_4B_BF16',
+			},
+			{
+				name: 'Flux.1 Schnell',
+				value: 'Flux1schnell',
+			},
+			{
+				name: 'Z-Image-Turbo INT8',
+				value: 'ZImageTurbo_INT8',
+			},
+		],
+		default: 'Flux_2_Klein_4B_BF16',
 	},
 	{
 		displayName: 'Options',
@@ -54,21 +77,33 @@ export const description = updateDisplayOptions(displayOptions, properties);
 
 export async function execute(this: IExecuteFunctions, i: number): Promise<INodeExecutionData[]> {
 	const prompt = this.getNodeParameter('prompt', i) as string;
+	const targetModel = this.getNodeParameter('targetModel', i, 'Flux_2_Klein_4B_BF16') as string;
 	const options = this.getNodeParameter('options', i);
 	const negativePrompt = options.negativePrompt as string | undefined;
 
-	const body: ImagePromptBoosterRequest = {
-		prompt: prompt,
-		negative_prompt: negativePrompt ?? null,
+	const request: PromptEnhancementRequest = {
+		prompt,
+		type: 'images.generations',
+		model_slug: targetModel,
+		negative_prompt: negativePrompt || undefined,
 	};
 
-	const response = (await apiRequest.call(this, 'POST', '/prompt/image', {
-		body,
-	})) as BoosterResponse;
+	const boundary = `----n8nFormBoundary${Date.now()}`;
+	const body = generateFormdataBody(boundary, request);
+
+	const response = await apiRequest.call(this, 'POST', '/prompts/enhancements', {
+		headers: {
+			'Content-Type': `multipart/form-data; boundary=${boundary}`,
+		},
+		option: {
+			body,
+			json: false,
+		},
+	});
 
 	return [
 		{
-			json: response,
+			json: unwrapResponse(response),
 			pairedItem: {
 				item: i,
 			},

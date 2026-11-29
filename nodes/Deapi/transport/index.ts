@@ -3,7 +3,11 @@ import type {
 	IExecuteFunctions,
 	IHttpRequestMethods,
 	ILoadOptionsFunctions,
+	IWebhookFunctions,
 } from 'n8n-workflow';
+
+/** Base URL of the deAPI native API v2. */
+export const API_BASE_URL = 'https://api.deapi.ai/api/v2';
 
 type RequestParameters = {
 	headers?: IDataObject;
@@ -13,17 +17,18 @@ type RequestParameters = {
 };
 
 export async function apiRequest(
-	this: IExecuteFunctions | ILoadOptionsFunctions,
+	this: IExecuteFunctions | ILoadOptionsFunctions | IWebhookFunctions,
 	method: IHttpRequestMethods,
 	endpoint: string,
 	parameters?: RequestParameters,
 ) {
 	const { body, qs, option, headers } = parameters ?? {};
 
-	const url = `https://api.deapi.ai/api/v1/client${endpoint}`;
+	const url = `${API_BASE_URL}${endpoint}`;
 
 	const options = {
-		headers,
+		// Without `Accept: application/json` a validation error can come back as an HTML redirect.
+		headers: { Accept: 'application/json', ...headers },
 		method,
 		body,
 		qs,
@@ -40,7 +45,7 @@ export async function apiRequest(
 	} catch (error) {
 		if (error.httpCode === '429') {
 			error.message =
-				'Rate limit exceeded. Upgrade to Premium at https://deapi.ai/billing to remove daily caps.';
+				'Rate limit exceeded. Upgrade to Premium at https://app.deapi.ai/billing to remove daily caps.';
 		}
 		throw error;
 	}

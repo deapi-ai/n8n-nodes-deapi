@@ -101,7 +101,7 @@ export class DeapiTrigger implements INodeType {
 				this.logger.info(
 					`[deAPI] Configure this webhook URL in your deAPI dashboard: ${webhookUrl}`,
 				);
-				this.logger.info(`[deAPI] Visit: https://deapi.ai/settings/webhooks`);
+				this.logger.info(`[deAPI] Visit: https://app.deapi.ai/settings/webhooks`);
 
 				return true;
 			},
