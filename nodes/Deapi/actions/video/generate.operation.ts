@@ -372,16 +372,15 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	// Frames
 	const frames = (options.Ltx1Frames ?? options.Ltx2Frames) as number | undefined;
 
-	// FPS, steps, guidance
-	let fps, steps, guidance;
+	// FPS and steps. Guidance is not sent: the model catalogue marks both models as taking no guidance,
+	// and LTX-2.3 as taking no steps either (LTX-Video 0.9.8 runs one fixed step).
+	let fps: number, steps: number | undefined;
 	if (model === 'Ltx2_3_22B_Dist_INT8') {
 		fps = 24;
-		steps = 8;
-		guidance = 1.0;
+		steps = undefined;
 	} else {
 		fps = 30;
 		steps = 1;
-		guidance = 0.0;
 	}
 
 	const size = (options.Ltx2SquareSize ??
@@ -467,7 +466,6 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 			negative_prompt: negativePrompt,
 			seed: seed,
 			steps: steps,
-			guidance: guidance,
 			fps: fps,
 			webhook_url: webhookUrl,
 		};
@@ -503,7 +501,6 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 			negative_prompt: negativePrompt ?? null,
 			seed: seed,
 			steps: steps,
-			guidance: guidance,
 			fps: fps,
 			webhook_url: webhookUrl,
 		};

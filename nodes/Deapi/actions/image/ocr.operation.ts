@@ -29,10 +29,6 @@ const properties: INodeProperties[] = [
 				name: 'LightOnOCR-3 4B',
 				value: 'LightOnOcr_3_4B_Q8',
 			},
-			{
-				name: 'Nanonets OCR S',
-				value: 'Nanonets_Ocr_S_F16',
-			},
 		],
 		default: 'LightOnOcr_3_4B_Q8',
 	},

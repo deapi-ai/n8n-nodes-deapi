@@ -448,6 +448,44 @@ describe('API v2 requests', () => {
 			expect(lastRequest(ctx).url).toBe('https://api.deapi.ai/api/v2/images/generations');
 		});
 
+		it.each([
+			['Ltx2_3_22B_Dist_INT8', undefined, 24],
+			['Ltxv_13B_0_9_8_Distilled_FP8', 1, 30],
+		])('should send no guidance (and steps only where taken) for %s', async (model, steps, fps) => {
+			const ctx = createContext({
+				source: 'text',
+				prompt: 'a lake',
+				model,
+				ratio: 'square',
+				options: {},
+			});
+
+			await video.generate.execute.call(ctx, 0);
+
+			const body = lastRequest(ctx).body as IDataObject;
+			expect(body.fps).toBe(fps);
+			expect(body.steps).toBe(steps);
+			expect(body.guidance).toBeUndefined();
+		});
+
+		it('should leave steps and guidance out of the image-to-video form for LTX-2.3', async () => {
+			const ctx = createContext({
+				source: 'image',
+				prompt: 'a lake',
+				model: 'Ltx2_3_22B_Dist_INT8',
+				ratio: 'square',
+				firstFrame: 'data',
+				options: {},
+			});
+
+			await video.generate.execute.call(ctx, 0);
+
+			const body = multipartText(lastRequest(ctx));
+			expect(body).toContain('name="first_frame_image"');
+			expect(body).not.toContain('name="steps"');
+			expect(body).not.toContain('name="guidance"');
+		});
+
 		it('should run a retired LTX-2 19B selection on LTX-2.3 22B', async () => {
 			const ctx = createContext({
 				source: 'text',

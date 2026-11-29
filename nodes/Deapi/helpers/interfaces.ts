@@ -20,8 +20,8 @@ export interface TextToVideoRequest extends IDataObject {
 	height: number;
 	negative_prompt?: string;
 	seed: number;
-	steps: number;
-	guidance: number;
+	steps?: number;
+	guidance?: number;
 	fps: number;
 	webhook_url: string;
 }
@@ -86,8 +86,8 @@ export type ImageToVideoRequest = {
 	last_frame_image: FormdataFileValue | null;
 	negative_prompt: string | null;
 	seed: number;
-	steps: number;
-	guidance: number;
+	steps?: number;
+	guidance?: number;
 	fps: number;
 	webhook_url: string;
 };

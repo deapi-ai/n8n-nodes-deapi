@@ -53,10 +53,6 @@ const properties: INodeProperties[] = [
 				name: 'ACE-Step 1.5 XL Turbo INT8',
 				value: 'AceStep_1_5_XL_Turbo_INT8',
 			},
-			{
-				name: 'ACE-Step 1.5 Turbo',
-				value: 'AceStep_1_5_Turbo',
-			},
 		],
 		default: 'AceStep_1_5_XL_Turbo_INT8',
 	},
@@ -156,7 +152,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		lyrics: lyrics || '[Instrumental]',
 		duration,
 		model,
-		// The ACE-Step turbo models run a fixed 8 steps at guidance 1
+		// The ACE-Step turbo model runs a fixed 8 steps at guidance 1
 		inference_steps: 8,
 		guidance_scale: 1,
 		seed: (options.seed as number | undefined) ?? -1,
