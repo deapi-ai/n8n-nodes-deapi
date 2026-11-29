@@ -84,6 +84,94 @@ describe('API v2 requests', () => {
 		});
 	});
 
+	describe('audio transcription (synchronous)', () => {
+		const syncResponse = {
+			data: {
+				request_id: 'a1b2',
+				transcription: 'Dzień dobry.',
+				duration: 9.528,
+				language: 'pl',
+				price: 0.003812,
+				ts_level: 'word',
+				segments: [{ start: 0, end: 1.1, text: 'Dzień dobry.', words: [] }],
+			},
+		};
+
+		it('should post to /audio/transcriptions/sync and return the transcript without waiting', async () => {
+			const ctx = createContext(
+				{
+					transcriptionMode: 'sync',
+					binaryPropertyName: 'data',
+					includeTimestamps: true,
+					options: { timestampLevel: 'word' },
+				},
+				syncResponse,
+			);
+
+			const result = await audio.transcribe.execute.call(ctx, 0);
+
+			const options = lastRequest(ctx);
+			expect(options.method).toBe('POST');
+			expect(options.url).toBe('https://api.deapi.ai/api/v2/audio/transcriptions/sync');
+			expect((options.headers as IDataObject).Accept).toBe('application/json');
+			const body = multipartText(options);
+			expect(field(body, 'model')).toBe('FluidSpeechPro');
+			expect(body).toContain('name="source_file"; filename="clip.mp3"');
+			expect(field(body, 'include_ts')).toBe('1');
+			expect(field(body, 'ts_level')).toBe('word');
+			expect(body).not.toContain('name="webhook_url"');
+			expect(ctx.putExecutionToWait).not.toHaveBeenCalled();
+			expect(result).toEqual([{ json: syncResponse.data, pairedItem: { item: 0 } }]);
+		});
+
+		it('should parse a string response', async () => {
+			const ctx = createContext(
+				{
+					transcriptionMode: 'sync',
+					binaryPropertyName: 'data',
+					includeTimestamps: false,
+					options: {},
+				},
+				JSON.stringify({ data: { transcription: 'Hi', duration: 1.2, language: 'en' } }),
+			);
+
+			const result = await audio.transcribe.execute.call(ctx, 0);
+
+			expect(field(multipartText(lastRequest(ctx)), 'include_ts')).toBe('0');
+			expect(result[0].json).toEqual({ transcription: 'Hi', duration: 1.2, language: 'en' });
+		});
+
+		it('should explain a 404 (no access to synchronous transcription)', async () => {
+			const ctx = createContext({
+				transcriptionMode: 'sync',
+				binaryPropertyName: 'data',
+				includeTimestamps: false,
+				options: {},
+			});
+			const notFound = Object.assign(new Error('The resource you are requesting could not be found'), {
+				httpCode: '404',
+			});
+			ctx.helpers.httpRequestWithAuthentication.mockRejectedValue(notFound);
+
+			await expect(audio.transcribe.execute.call(ctx, 0)).rejects.toThrow(
+				'Synchronous transcription is not available for this account. Use the Asynchronous mode.',
+			);
+		});
+
+		it('should pass other errors through (e.g. a clip longer than 60 s)', async () => {
+			const ctx = createContext({
+				transcriptionMode: 'sync',
+				binaryPropertyName: 'data',
+				includeTimestamps: false,
+				options: {},
+			});
+			const tooLong = Object.assign(new Error('The audio is 66.0 s long'), { httpCode: '422' });
+			ctx.helpers.httpRequestWithAuthentication.mockRejectedValue(tooLong);
+
+			await expect(audio.transcribe.execute.call(ctx, 0)).rejects.toThrow('The audio is 66.0 s long');
+		});
+	});
+
 	describe('video transcription', () => {
 		it('should send a URL as JSON source_url', async () => {
 			const ctx = createContext({

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- Audio › Transcribe: **Mode** parameter with a new **Synchronous (≤ 60s)** option (`POST /api/v2/audio/transcriptions/sync`). The transcript comes back in the same request, without a webhook, so all input items are processed. For short clips up to 60 seconds and 16 MB. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`. The default stays Asynchronous.
+
 ### Changed
 - The node now calls the deAPI API v2 (`https://api.deapi.ai/api/v2`) instead of the retired API v1. Operation names and parameters stay the same, except where noted below. See `docs/api-v2-migration.md`.
 - Transcription uses `WhisperLargeV3Ct2`; the old `WhisperLargeV3` model is retired and was rejected by the API.

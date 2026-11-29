@@ -54,7 +54,12 @@ export async function router(this: IExecuteFunctions) {
 		'audio:generateSpeech',
 		'audio:transcribe',
 	]);
-	const isWaiting = waitingOperations.has(`${resource}:${operation}`);
+	// Synchronous transcription returns the transcript in the same request, so it does not wait
+	const isSyncTranscription =
+		resource === 'audio' &&
+		operation === 'transcribe' &&
+		this.getNodeParameter('transcriptionMode', 0, 'async') === 'sync';
+	const isWaiting = waitingOperations.has(`${resource}:${operation}`) && !isSyncTranscription;
 	const itemCount = isWaiting ? 1 : items.length;
 
 	for (let i = 0; i < itemCount; i++) {

@@ -114,6 +114,38 @@ describe('Deapi router', () => {
 		expect(result).toEqual([[{ json: { response: 'foo' } }]]);
 	});
 
+	it('should process every item for synchronous transcription', async () => {
+		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) => {
+			if (parameter === 'resource') return 'audio';
+			if (parameter === 'transcriptionMode') return 'sync';
+			return 'transcribe';
+		});
+		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }, { json: {} }]);
+		mockAudioTranscribe.mockResolvedValueOnce([{ json: { transcription: 'one' } }]);
+		mockAudioTranscribe.mockResolvedValueOnce([{ json: { transcription: 'two' } }]);
+
+		const result = await router.call(mockExecuteFunctions);
+
+		expect(mockAudioTranscribe).toHaveBeenCalledTimes(2);
+		expect(result).toEqual([
+			[{ json: { transcription: 'one' } }, { json: { transcription: 'two' } }],
+		]);
+	});
+
+	it('should process only the first item for asynchronous transcription', async () => {
+		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) => {
+			if (parameter === 'resource') return 'audio';
+			if (parameter === 'transcriptionMode') return 'async';
+			return 'transcribe';
+		});
+		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }, { json: {} }]);
+		mockAudioTranscribe.mockResolvedValueOnce([{ json: {} }]);
+
+		await router.call(mockExecuteFunctions);
+
+		expect(mockAudioTranscribe).toHaveBeenCalledTimes(1);
+	});
+
 	it('should continue on fail', async () => {
 		mockExecuteFunctions.continueOnFail.mockReturnValue(true);
 		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) =>

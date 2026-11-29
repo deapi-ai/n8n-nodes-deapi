@@ -50,7 +50,7 @@ To use this node, you need to configure the following credentials:
 |-----------|-------------|--------|
 | **Clone a Voice** | Clone a voice from a reference audio and generate speech | Qwen3 TTS VoiceClone |
 | **Generate a Speech** | Convert text to speech audio | Kokoro, Chatterbox, Qwen3 TTS Custom Voice, Qwen3 TTS Voice Design |
-| **Transcribe** | Transcribe audio file to text | Whisper Large V3 (CTranslate2) |
+| **Transcribe** | Transcribe an audio file to text, asynchronously (any length) or synchronously (clips up to 60 s) | Whisper Large V3 (CTranslate2), FluidSpeech Pro (synchronous) |
 
 ### Prompt
 
@@ -72,6 +72,18 @@ This approach ensures efficient resource usage - the workflow doesn't actively p
 
 Transcription results come back as JSON fields: `transcription` (plain text) and, when available,
 `language` and `segments` (with timestamps). The transcript file is attached as binary data too.
+
+### Synchronous transcription
+
+Audio › Transcribe has a **Mode** parameter. **Synchronous (≤ 60s)** sends the clip and gets the transcript
+in the same request: no webhook, no waiting, and it works without HTTPS. Use it for short clips (voice notes,
+commands) when you need the text right away; the model detects the language itself. The clip must be at most
+60 seconds and 16 MB. For longer audio use **Asynchronous** (the default).
+
+The output contains `transcription`, `language`, `duration` (seconds), `price` (USD) and, with timestamps on,
+`ts_level` and `segments` (with `words` at word level).
+
+Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
 
 The node uses the deAPI [API v2](https://docs.deapi.ai/api/v2/overview). See
 [`docs/api-v2-migration.md`](docs/api-v2-migration.md) for what changed from API v1.
