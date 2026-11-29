@@ -8,7 +8,7 @@ import { NodeOperationError, updateDisplayOptions } from 'n8n-workflow';
 
 import type { TextToImageRequest } from '../../helpers/interfaces';
 import { apiRequest } from '../../transport';
-import { cardNumber, findModelCard } from '../../helpers/models';
+import { cardFeature, cardNumber, cardString, findModelCard } from '../../helpers/models';
 
 /** Built-in model list: shown when the catalogue (GET /models) cannot be read. */
 export const MODEL_OPTIONS: INodePropertyOptions[] = [
@@ -499,14 +499,24 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	}
 
 	// A model the node has no built-in settings for (new in the catalogue): use the model's defaults
+	let quality: string | undefined;
 	if (!MODEL_OPTIONS.some((option) => option.value === model)) {
 		const card = await findModelCard(this, ['txt2img'], model);
 		if (size == null) {
 			width = cardNumber(card, 'defaults', 'width') ?? width;
 			height = cardNumber(card, 'defaults', 'height') ?? height;
 		}
+		// Models that take no steps (supports_steps: false) get none
 		steps =
-			steps ?? cardNumber(card, 'defaults', 'steps') ?? cardNumber(card, 'limits', 'min_steps');
+			cardFeature(card, 'supports_steps') === false
+				? undefined
+				: (steps ??
+					cardNumber(card, 'defaults', 'steps') ??
+					cardNumber(card, 'limits', 'min_steps'));
+		// Models with quality tiers get their default tier
+		if (cardFeature(card, 'supports_quality')) {
+			quality = cardString(card, 'quality');
+		}
 	}
 
 	// Seed
@@ -539,6 +549,9 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		seed: seed,
 		webhook_url: webhookUrl,
 	};
+	if (quality) {
+		body.quality = quality;
+	}
 
 	// Submit the request to deAPI
 	await apiRequest.call(this, 'POST', '/images/generations', { body });

@@ -7,7 +7,8 @@ export interface TextToImageRequest extends IDataObject {
 	model: string;
 	width: number;
 	height: number;
-	steps: number;
+	steps?: number;
+	quality?: string;
 	seed: number;
 	webhook_url: string;
 }

@@ -6,7 +6,7 @@
 - Audio › Transcribe: **Mode** parameter with a new **Fast (Short Audio Clips)** option: fast transcription for short audio (`POST /api/v2/audio/transcriptions/sync`, currently up to 60 s, see [docs.deapi.ai](https://docs.deapi.ai)). The transcript comes back in the same request, without a webhook, so all input items are processed. When the API rejects a clip (for example too long), its message is shown with a hint to use the Asynchronous mode. Fast transcription is in limited availability; accounts without access get a 404 or a 422 on `model`. The default stays Asynchronous.
 - Image › Edit (`/images/edits`): FLUX.2 Klein 4B and Qwen-Image-Edit Plus.
 - Image › Extract Text (OCR) (`/images/ocr`): LightOnOCR-3 4B; the text is returned as `text`.
-- Audio › Generate Music (`/audio/music`): ACE-Step 1.5 XL Turbo, MP3.
+- Audio › Generate Music (`/audio/music`): ACE-Step 1.5 XL Turbo, MP3 (other music models use the steps and guidance from their catalogue card, or the Inference Steps / Guidance Scale options).
 - Video › Describe (`/videos/descriptions`): timestamped events and scenes of a video from a URL or a file (Marlin 2B), returned as `result`.
 - Text › Create Embeddings (`/embeddings`): BGE M3, one text or an array; returned as `result`.
 - **Web** resource: **Search** (`/web/search`) and **Get Contents** (`/web/contents`). Synchronous; one item per result by default, each with `request_id` and `call_cost`. Pages that could not be read keep their `status` (and `reason` for `unknown`). Web search is in limited availability; accounts without access get a 404.

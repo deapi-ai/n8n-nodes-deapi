@@ -9,7 +9,7 @@ import {
 import { apiMultipartRequest } from '../../transport';
 import { getBinaryDataFile } from '../../helpers/binary-data';
 import { waitForWebhook } from '../../helpers/wait';
-import { cardNumber, findModelCard } from '../../helpers/models';
+import { cardFeature, cardNumber, cardString, findModelCard } from '../../helpers/models';
 
 /** Inference steps each model accepts: FLUX.2 Klein runs a fixed 4, Qwen-Image-Edit 1-50 (default 40). */
 const DEFAULT_STEPS: Record<string, number> = {
@@ -133,7 +133,8 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	const options = this.getNodeParameter('options', i);
 
 	// FLUX.2 Klein accepts exactly 4 steps, so the option only applies to Qwen-Image-Edit
-	let steps =
+	let quality: string | undefined;
+	let steps: number | undefined =
 		model === 'Flux_2_Klein_4B_BF16'
 			? DEFAULT_STEPS[model]
 			: ((options.steps as number | undefined) ?? DEFAULT_STEPS[model] ?? 40);
@@ -143,10 +144,15 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		const card = await findModelCard(this, ['img2img'], model);
 		const minSteps = cardNumber(card, 'limits', 'min_steps');
 		const maxSteps = cardNumber(card, 'limits', 'max_steps');
-		if (minSteps !== undefined && minSteps === maxSteps) {
+		if (cardFeature(card, 'supports_steps') === false) {
+			steps = undefined;
+		} else if (minSteps !== undefined && minSteps === maxSteps) {
 			steps = minSteps;
 		} else if (options.steps === undefined) {
 			steps = cardNumber(card, 'defaults', 'steps') ?? steps;
+		}
+		if (cardFeature(card, 'supports_quality')) {
+			quality = cardString(card, 'quality');
 		}
 	}
 
@@ -169,6 +175,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		model,
 		negative_prompt: (options.negativePrompt as string) || undefined,
 		steps,
+		quality,
 		seed,
 		webhook_url: webhookUrl,
 	});

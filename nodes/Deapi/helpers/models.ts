@@ -115,6 +115,15 @@ export function cardNumber(
 	return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
+/**
+ * Reads a feature flag from a card's `info.features`. Undefined when the card does not say, which
+ * is not the same as false: only an explicit false means the model refuses that parameter.
+ */
+export function cardFeature(card: ModelCard | undefined, key: string): boolean | undefined {
+	const value = card?.info?.features?.[key];
+	return typeof value === 'boolean' ? value : undefined;
+}
+
 /** Reads a string from a card's `info.defaults`. */
 export function cardString(card: ModelCard | undefined, key: string): string | undefined {
 	const value = card?.info?.defaults?.[key];

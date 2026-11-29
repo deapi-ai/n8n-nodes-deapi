@@ -11,7 +11,7 @@ import type { TextToVideoRequest, ImageToVideoRequest } from '../../helpers/inte
 import { apiRequest } from '../../transport';
 import { getBinaryDataFile } from '../../helpers/binary-data';
 import { generateFormdataBody } from '../../helpers/formdata';
-import { cardNumber, findModelCard } from '../../helpers/models';
+import { cardFeature, cardNumber, findModelCard } from '../../helpers/models';
 
 /** Built-in model list: shown when the catalogue (GET /models) cannot be read. */
 export const MODEL_OPTIONS: INodePropertyOptions[] = [
@@ -587,8 +587,15 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		}
 		frames = frames ?? cardNumber(card, 'defaults', 'frames');
 		fps = cardNumber(card, 'defaults', 'fps') ?? cardNumber(card, 'limits', 'min_fps') ?? fps;
-		steps = cardNumber(card, 'defaults', 'steps') ?? steps;
-		guidance = cardNumber(card, 'defaults', 'guidance') ?? guidance;
+		// Models that refuse steps or guidance (supports_*: false) get none
+		steps =
+			cardFeature(card, 'supports_steps') === false
+				? undefined
+				: (cardNumber(card, 'defaults', 'steps') ?? cardNumber(card, 'limits', 'min_steps'));
+		guidance =
+			cardFeature(card, 'supports_guidance') === false
+				? undefined
+				: (cardNumber(card, 'defaults', 'guidance') ?? guidance);
 	}
 
 	// Negative Prompt

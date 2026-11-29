@@ -85,6 +85,29 @@ const properties: INodeProperties[] = [
 				},
 			},
 			{
+				displayName: 'Guidance Scale',
+				name: 'guidanceScale',
+				type: 'number',
+				description:
+					'Override the guidance scale. By default the model\'s own value from the catalogue is used (the built-in turbo model needs 1).',
+				default: 1,
+				typeOptions: {
+					numberPrecision: 1,
+				},
+			},
+			{
+				displayName: 'Inference Steps',
+				name: 'inferenceSteps',
+				type: 'number',
+				description:
+					'Override the number of diffusion steps. By default the model\'s own value from the catalogue is used (the built-in turbo model needs 8).',
+				default: 8,
+				typeOptions: {
+					minValue: 1,
+					numberPrecision: 0,
+				},
+			},
+			{
 				displayName: 'Key and Scale',
 				name: 'keyscale',
 				type: 'string',
@@ -172,7 +195,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	const model = this.getNodeParameter('model', i) as string;
 	const options = this.getNodeParameter('options', i);
 
-	// The built-in ACE-Step turbo models run a fixed 8 steps at guidance 1. For other models the
+	// The built-in ACE-Step turbo model runs a fixed 8 steps at guidance 1. For other models the
 	// values come from the model's card: a fixed value when min = max, otherwise its default.
 	let inferenceSteps = 8;
 	let guidanceScale = 1;
@@ -181,6 +204,8 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		inferenceSteps = pickValue(card, 'steps', ['inference_steps', 'steps']) ?? inferenceSteps;
 		guidanceScale = pickValue(card, 'guidance', ['guidance_scale', 'guidance']) ?? guidanceScale;
 	}
+	inferenceSteps = (options.inferenceSteps as number | undefined) ?? inferenceSteps;
+	guidanceScale = (options.guidanceScale as number | undefined) ?? guidanceScale;
 
 	const webhookUrl = await waitForWebhook(this, i, (options.waitTimeout as number) ?? 180);
 

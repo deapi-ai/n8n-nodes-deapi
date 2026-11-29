@@ -31,7 +31,7 @@ To use this node, you need to configure the following credentials:
 | Operation | Description | Models |
 |-----------|-------------|--------|
 | **Edit** | Change an image as described by a text prompt | FLUX.2 Klein 4B, Qwen-Image-Edit Plus |
-| **Extract Text (OCR)** | Read the text in an image | LightOnOCR-3 4B |
+| **Extract Text (OCR)** | Read the text in an image | LightOnOCR-3 4B (and other OCR models in your catalogue) |
 | **Generate** | Generate an image from a text prompt | FLUX.1 Schnell, FLUX.2 Klein 4B, Z-Image Turbo |
 | **Remove Background** | Remove the background from an image | Ben2 |
 | **Upscale** | Increase image resolution by 4x | RealESRGAN x4 |
@@ -51,7 +51,7 @@ To use this node, you need to configure the following credentials:
 | Operation | Description | Models |
 |-----------|-------------|--------|
 | **Clone a Voice** | Clone a voice from a reference audio and generate speech | Qwen3 TTS VoiceClone |
-| **Generate Music** | Generate a music track from a description and optional lyrics | ACE-Step 1.5 XL Turbo |
+| **Generate Music** | Generate a music track from a description and optional lyrics | ACE-Step 1.5 XL Turbo (and other music models in your catalogue) |
 | **Generate a Speech** | Convert text to speech audio | Kokoro, Chatterbox, Qwen3 TTS Custom Voice, Qwen3 TTS Voice Design |
 | **Transcribe** | Transcribe an audio file to text: regular (Asynchronous, any length) or Fast for short audio clips | Whisper Large V3 (CTranslate2), FluidSpeech Pro (Fast) |
 
