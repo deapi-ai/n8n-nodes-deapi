@@ -363,7 +363,8 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 
 	const source = this.getNodeParameter('source', i) as 'text' | 'image';
 	const prompt = this.getNodeParameter('prompt', i) as string;
-	// LTX-2 19B is no longer offered; workflows saved with it run on LTX-2.3 22B (same sizes and frames)
+	// LTX-2 19B is retired and not in the dropdown; workflows saved with it run on LTX-2.3 22B (same sizes
+	// and frames), so the retired id is never sent
 	const selectedModel = this.getNodeParameter('model', i) as Model;
 	const model: Model = selectedModel === 'Ltx2_19B_Dist_FP8' ? 'Ltx2_3_22B_Dist_INT8' : selectedModel;
 	const ratio = this.getNodeParameter('ratio', i) as Ratio;

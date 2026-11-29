@@ -500,6 +500,21 @@ describe('API v2 requests', () => {
 			const options = lastRequest(ctx);
 			expect(options.url).toBe('https://api.deapi.ai/api/v2/videos/generations');
 			expect((options.body as IDataObject).model).toBe('Ltx2_3_22B_Dist_INT8');
+			// The retired id is never sent, in any request
+			for (const [, request] of ctx.helpers.httpRequestWithAuthentication.mock.calls) {
+				expect(JSON.stringify(request)).not.toContain('Ltx2_19B');
+			}
+		});
+
+		it('should not offer the retired LTX-2 19B in the model dropdown', () => {
+			const modelProperty = video.generate.description.find((property) => property.name === 'model');
+			const staticOptions = (modelProperty?.options ?? []) as Array<{ value: unknown }>;
+			const fallbackOptions = ((video.generate as Record<string, unknown>).MODEL_OPTIONS ??
+				[]) as Array<{ value: unknown }>;
+			const values = [...staticOptions, ...fallbackOptions].map((option) => option.value);
+
+			expect(values).toContain('Ltx2_3_22B_Dist_INT8');
+			expect(values).not.toContain('Ltx2_19B_Dist_FP8');
 		});
 	});
 });
