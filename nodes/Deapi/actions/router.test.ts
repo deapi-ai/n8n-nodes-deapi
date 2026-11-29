@@ -5,10 +5,16 @@ import * as image from './image';
 import * as video from './video';
 import * as audio from './audio';
 import * as prompt from './prompt';
+import * as text from './text';
 import { router } from './router';
 
 describe('Deapi router', () => {
 	const mockExecuteFunctions = mockDeep<IExecuteFunctions>();
+	const mockImageEdit = jest.spyOn(image.edit, 'execute');
+	const mockImageOcr = jest.spyOn(image.ocr, 'execute');
+	const mockVideoDescribe = jest.spyOn(video.describe, 'execute');
+	const mockAudioGenerateMusic = jest.spyOn(audio.generateMusic, 'execute');
+	const mockTextEmbed = jest.spyOn(text.embed, 'execute');
 	const mockImageGenerate = jest.spyOn(image.generate, 'execute');
 	const mockImageRemoveBackground = jest.spyOn(image.removeBackground, 'execute');
 	const mockImageUpscale = jest.spyOn(image.upscale, 'execute');
@@ -24,6 +30,11 @@ describe('Deapi router', () => {
 	const mockPromptBoostVideo = jest.spyOn(prompt.boostVideo, 'execute');
 
 	const operationMocks = [
+		[mockImageEdit, 'image', 'edit'],
+		[mockImageOcr, 'image', 'ocr'],
+		[mockVideoDescribe, 'video', 'describe'],
+		[mockAudioGenerateMusic, 'audio', 'generateMusic'],
+		[mockTextEmbed, 'text', 'embed'],
 		[mockImageGenerate, 'image', 'generate'],
 		[mockImageRemoveBackground, 'image', 'removeBackground'],
 		[mockImageUpscale, 'image', 'upscale'],

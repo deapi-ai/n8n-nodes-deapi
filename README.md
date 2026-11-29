@@ -30,6 +30,8 @@ To use this node, you need to configure the following credentials:
 
 | Operation | Description | Models |
 |-----------|-------------|--------|
+| **Edit** | Change an image as described by a text prompt | FLUX.2 Klein 4B, Qwen-Image-Edit Plus |
+| **Extract Text (OCR)** | Read the text in an image | LightOnOCR-3 4B, Nanonets OCR S |
 | **Generate** | Generate an image from a text prompt | FLUX.1 Schnell, FLUX.2 Klein 4B, Z-Image Turbo |
 | **Remove Background** | Remove the background from an image | Ben2 |
 | **Upscale** | Increase image resolution by 4x | RealESRGAN x4 |
@@ -38,6 +40,7 @@ To use this node, you need to configure the following credentials:
 
 | Operation | Description | Models |
 |-----------|-------------|--------|
+| **Describe** | List what happens on screen, with timestamps (URL or file; reads the picture, not the audio) | Marlin 2B |
 | **Generate** | Generate a video from text or image(s) | LTX-Video 0.9.8, LTX-2.3 22B |
 | **Generate From Audio** | Generate a video conditioned on an audio file and text prompt | LTX-2.3 22B |
 | **Replace Person in Video** | Replace a person in a video with a character from a reference image | Wan2.2-Animate 14B |
@@ -49,6 +52,7 @@ To use this node, you need to configure the following credentials:
 | Operation | Description | Models |
 |-----------|-------------|--------|
 | **Clone a Voice** | Clone a voice from a reference audio and generate speech | Qwen3 TTS VoiceClone |
+| **Generate Music** | Generate a music track from a description and optional lyrics | ACE-Step 1.5 XL Turbo, ACE-Step 1.5 Turbo |
 | **Generate a Speech** | Convert text to speech audio | Kokoro, Chatterbox, Qwen3 TTS Custom Voice, Qwen3 TTS Voice Design |
 | **Transcribe** | Transcribe an audio file to text, asynchronously (any length) or synchronously (clips up to 60 s) | Whisper Large V3 (CTranslate2), FluidSpeech Pro (synchronous) |
 
@@ -58,6 +62,12 @@ To use this node, you need to configure the following credentials:
 |-----------|-------------|
 | **Image Prompt Booster** | Optimize a prompt for a text-to-image model (choose the target model) |
 | **Video Prompt Booster** | Optimize a prompt for a text/image-to-video model (choose the target model) |
+
+### Text
+
+| Operation | Description | Models |
+|-----------|-------------|--------|
+| **Create Embeddings** | Turn text (or an array of texts) into embedding vectors | BGE M3 |
 
 ## Chat Models (LLMs)
 
@@ -80,8 +90,11 @@ Generation operations (image, video, transcription) use a webhook-based waiting 
 
 This approach ensures efficient resource usage - the workflow doesn't actively poll for results.
 
-Transcription results come back as JSON fields: `transcription` (plain text) and, when available,
-`language` and `segments` (with timestamps). The transcript file is attached as binary data too.
+Text results come back as JSON fields, and the result file is attached as binary data too:
+
+- Transcription: `transcription` (plain text) and, when available, `language` and `segments` (with timestamps)
+- Extract Text (OCR): `text`
+- Video Describe and Create Embeddings: `result` (the parsed JSON document)
 
 ### Synchronous transcription
 

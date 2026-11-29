@@ -1,12 +1,13 @@
 import type { INodeProperties } from 'n8n-workflow';
 
+import * as describe from './describe.operation';
 import * as generate from './generate.operation';
 import * as generateFromAudio from './generateFromAudio.operation';
 import * as replace from './replace.operation';
 import * as transcribe from './transcribe.operation';
 import * as upscale from './upscale.operation';
 
-export { generate, generateFromAudio, replace, transcribe, upscale };
+export { describe, generate, generateFromAudio, replace, transcribe, upscale };
 
 export const description: INodeProperties[] = [
 	{
@@ -15,6 +16,12 @@ export const description: INodeProperties[] = [
 		type: 'options',
 		noDataExpression: true,
 		options: [
+			{
+				name: 'Describe',
+				value: 'describe',
+				action: 'Describe a video',
+				description: 'Lists what happens on screen, with timestamps (reads the picture, not the audio)',
+			},
 			{
 				name: 'Generate a Video',
 				value: 'generate',
@@ -53,6 +60,7 @@ export const description: INodeProperties[] = [
 			},
 		},
 	},
+	...describe.description,
 	...generate.description,
 	...generateFromAudio.description,
 	...replace.description,

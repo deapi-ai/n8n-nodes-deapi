@@ -14,6 +14,7 @@ import * as image from './actions/image';
 import * as video from './actions/video';
 import * as audio from './actions/audio';
 import * as prompt from './actions/prompt';
+import * as text from './actions/text';
 import { router } from './actions/router';
 import { verifyWebhookSignature } from './helpers/webhook-verification';
 import { downloadAndPrepareBinaryData } from './helpers/binary-data';
@@ -42,7 +43,7 @@ export class Deapi implements INodeType {
 		version: 1,
 		subtitle: '={{ $parameter["resource"] + ": " + $parameter["operation"] }}',
 		description:
-			'Generate images, videos, transcribe audio and boost prompts using deAPI AI models',
+			'Generate and edit images, videos, speech and music, transcribe audio and video, read text from images, create embeddings and boost prompts using deAPI AI models',
 		defaults: {
 			name: 'deAPI',
 		},
@@ -64,20 +65,24 @@ export class Deapi implements INodeType {
 				noDataExpression: true,
 				options: [
 					{
-						name: 'Image',
-						value: 'image',
-					},
-					{
-						name: 'Video',
-						value: 'video',
-					},
-					{
 						name: 'Audio',
 						value: 'audio',
 					},
 					{
+						name: 'Image',
+						value: 'image',
+					},
+					{
 						name: 'Prompt',
 						value: 'prompt',
+					},
+					{
+						name: 'Text',
+						value: 'text',
+					},
+					{
+						name: 'Video',
+						value: 'video',
 					},
 				],
 				default: 'image',
@@ -86,6 +91,7 @@ export class Deapi implements INodeType {
 			...video.description,
 			...audio.description,
 			...prompt.description,
+			...text.description,
 		],
 	};
 

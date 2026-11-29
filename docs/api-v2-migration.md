@@ -26,7 +26,7 @@ put the execution to wait, resume on `job.completed` / `job.failed`.
 | Image › Generate | `POST /txt2img` (JSON) | `POST /images/generations` (JSON) | none |
 | Image › Remove Background | `POST /img-rmbg` (multipart) | `POST /images/background-removals` | none (`image`, `model`) |
 | Image › Upscale | `POST /img-upscale` (multipart) | `POST /images/upscales` | none |
-| Image › Edit (new) | – | `POST /images/edits` (multipart) | `image`, `prompt`, `model`, `steps`, `seed`, optional `negative_prompt`, `width`, `height` |
+| Image › Edit (new) | – | `POST /images/edits` (multipart) | `image`, `prompt`, `model`, `steps`, `seed`, optional `negative_prompt` |
 | Image › Extract Text (OCR, new) | – | `POST /images/ocr` (multipart) | `image`, `model`, optional `language`, `format`; `return_result_in_response` |
 | Video › Generate (text) | `POST /txt2video` (JSON) | `POST /videos/generations` (JSON) | none |
 | Video › Generate (image) | `POST /img2video` (multipart) | `POST /videos/animations` (multipart) | none (`first_frame_image`, `last_frame_image`) |
@@ -35,15 +35,15 @@ put the execution to wait, resume on `job.completed` / `job.failed`.
 | Video › Upscale | `POST /vid-upscale` (multipart) | `POST /videos/upscales` | none |
 | Video › Transcribe (URL) | `POST /vid2txt` (JSON, `video_url`) | `POST /audio/transcriptions` (JSON) | `video_url` → `source_url` |
 | Video › Transcribe (file) | `POST /videofile2txt` (multipart, `video`) | `POST /audio/transcriptions` (multipart) | `video` → `source_file` |
-| Video › Describe (new) | – | `POST /videos/descriptions` (multipart) | `video_url` or `video_file`, `model`, optional `preset` |
+| Video › Describe (new) | – | `POST /videos/descriptions` (multipart) | `video_url` or `video_file`, `model` (`Marlin_2B`), optional `preset`, `include_metadata`; `return_result_in_response` |
 | Audio › Generate Speech | `POST /txt2audio` (JSON) | `POST /audio/speech` (JSON) | none |
 | Audio › Clone a Voice | `POST /txt2audio` (multipart, `ref_audio`) | `POST /audio/speech` (multipart) | none |
 | Audio › Transcribe (async) | `POST /audiofile2txt` (multipart, `audio`) | `POST /audio/transcriptions` (multipart) | `audio` → `source_file` |
 | Audio › Transcribe (sync, new) | – | `POST /audio/transcriptions/sync` (multipart) | `source_file`, `model` (`FluidSpeechPro`), `include_ts`, `ts_level`; transcript in the HTTP response, no webhook |
-| Audio › Generate Music (new) | – | `POST /audio/music` (multipart) | `caption`, `lyrics`, `duration`, `inference_steps`, `guidance_scale`, `seed`, `format`, `model` |
+| Audio › Generate Music (new) | – | `POST /audio/music` (JSON) | `caption`, `lyrics`, `duration`, `inference_steps` (8), `guidance_scale` (1), `seed`, `format` (`mp3`), `model`, optional `bpm`, `keyscale`, `timesignature`, `vocal_language` |
 | Prompt › Image Prompt Booster | `POST /prompt/image` (JSON) | `POST /prompts/enhancements` (multipart) | adds `type: images.generations` and `model_slug` |
 | Prompt › Video Prompt Booster | `POST /prompt/video` (multipart) | `POST /prompts/enhancements` (multipart) | adds `type: videos.generations` and `model_slug` |
-| Text › Embeddings (new) | – | `POST /embeddings` (JSON) | `input`, `model`; `return_result_in_response` |
+| Text › Create Embeddings (new) | – | `POST /embeddings` (JSON) | `input`, `model`; `return_result_in_response` |
 
 ### Transcription model
 
@@ -69,5 +69,5 @@ embeddings) the node downloads that file and parses it into JSON fields. If the 
 
 ## Chat (LLM)
 
-Chat is served only through the OpenAI-compatible API (`https://oai.deapi.ai/v1`), not through API v2. The package
-adds a `deAPI Chat Model` sub-node for AI Agent / LLM Chain nodes; see the README.
+Chat is served only through the OpenAI-compatible API (`https://oai.deapi.ai/v1`), not through API v2. Use n8n's
+built-in OpenAI Chat Model node with the deAPI base URL; see the README.

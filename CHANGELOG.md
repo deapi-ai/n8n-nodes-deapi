@@ -4,6 +4,11 @@
 
 ### Added
 - Audio › Transcribe: **Mode** parameter with a new **Synchronous (≤ 60s)** option (`POST /api/v2/audio/transcriptions/sync`). The transcript comes back in the same request, without a webhook, so all input items are processed. For short clips up to 60 seconds and 16 MB. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`. The default stays Asynchronous.
+- Image › Edit (`/images/edits`): FLUX.2 Klein 4B and Qwen-Image-Edit Plus.
+- Image › Extract Text (OCR) (`/images/ocr`): LightOnOCR-3 4B and Nanonets OCR S; the text is returned as `text`.
+- Audio › Generate Music (`/audio/music`): ACE-Step 1.5 XL Turbo and ACE-Step 1.5 Turbo, MP3.
+- Video › Describe (`/videos/descriptions`): timestamped events and scenes of a video from a URL or a file (Marlin 2B), returned as `result`.
+- Text › Create Embeddings (`/embeddings`): BGE M3, one text or an array; returned as `result`.
 
 ### Changed
 - The node now calls the deAPI API v2 (`https://api.deapi.ai/api/v2`) instead of the retired API v1. Operation names and parameters stay the same, except where noted below. See `docs/api-v2-migration.md`.
@@ -13,6 +18,7 @@
 - Multipart booleans are sent as `1` / `0`.
 - Dashboard links point to `app.deapi.ai` (webhook settings, billing).
 - The credential test calls `GET /api/v2/key`.
+- The Resource list is sorted alphabetically (lint rule for five or more options); the default stays Image.
 - Errors are always thrown as n8n node errors (`NodeApiError` / `NodeOperationError`).
 - Node categories set to `Marketing & Content`, as the current community-node rules require.
 - Development: `@n8n/node-cli` and `n8n-workflow` updated; `npm run lint` and `@n8n/scan-community-package` pass.

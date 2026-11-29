@@ -7,6 +7,7 @@ import type {
 } from 'n8n-workflow';
 
 import { toNodeError } from '../helpers/errors';
+import { generateFormdataBody } from '../helpers/formdata';
 
 /** Base URL of the deAPI native API v2. */
 export const API_BASE_URL = 'https://api.deapi.ai/api/v2';
@@ -53,4 +54,27 @@ export async function apiRequest(
 		}
 		throw nodeError;
 	}
+}
+
+/**
+ * Sends a multipart/form-data request built from `fields` (see generateFormdataBody: booleans as
+ * 1 / 0, undefined fields left out, file objects as file parts).
+ */
+export async function apiMultipartRequest(
+	this: IExecuteFunctions,
+	endpoint: string,
+	fields: Parameters<typeof generateFormdataBody>[1],
+) {
+	const boundary = `----n8nFormBoundary${Date.now()}`;
+	const body = generateFormdataBody(boundary, fields);
+
+	return await apiRequest.call(this, 'POST', endpoint, {
+		headers: {
+			'Content-Type': `multipart/form-data; boundary=${boundary}`,
+		},
+		option: {
+			body,
+			json: false,
+		},
+	});
 }

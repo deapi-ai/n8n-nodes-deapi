@@ -11,6 +11,7 @@ import { NodeApiError } from 'n8n-workflow';
 import * as audio from './audio';
 import * as image from './image';
 import * as prompt from './prompt';
+import * as text from './text';
 import * as video from './video';
 
 const node: INode = {
@@ -266,6 +267,140 @@ describe('API v2 requests', () => {
 			expect(field(body, 'model_slug')).toBe('Ltx2_3_22B_Dist_INT8');
 			expect(field(body, 'negative_prompt')).toBe('blurry');
 			expect((result[0].json as IDataObject).prompt).toBe('A tabby cat sprints');
+		});
+	});
+
+	describe('new operations', () => {
+		it('should extract text from an image at /images/ocr', async () => {
+			const ctx = createContext({
+				binaryPropertyName: 'data',
+				model: 'LightOnOcr_3_4B_Q8',
+				options: { format: 'json' },
+			});
+
+			await image.ocr.execute.call(ctx, 0);
+
+			const options = lastRequest(ctx);
+			expect(options.url).toBe('https://api.deapi.ai/api/v2/images/ocr');
+			const body = multipartText(options);
+			expect(body).toContain('name="image"; filename="clip.mp3"');
+			expect(field(body, 'model')).toBe('LightOnOcr_3_4B_Q8');
+			expect(field(body, 'format')).toBe('json');
+			expect(body).not.toContain('name="language"');
+			expect(field(body, 'return_result_in_response')).toBe('1');
+			expect(ctx.putExecutionToWait).toHaveBeenCalled();
+		});
+
+		it('should edit an image at /images/edits with 4 steps on FLUX.2 Klein', async () => {
+			const ctx = createContext({
+				prompt: 'make it blue',
+				binaryPropertyName: 'data',
+				model: 'Flux_2_Klein_4B_BF16',
+				options: { steps: 30, seed: 7 },
+			});
+
+			await image.edit.execute.call(ctx, 0);
+
+			const options = lastRequest(ctx);
+			expect(options.url).toBe('https://api.deapi.ai/api/v2/images/edits');
+			const body = multipartText(options);
+			expect(field(body, 'prompt')).toBe('make it blue');
+			expect(field(body, 'steps')).toBe('4');
+			expect(field(body, 'seed')).toBe('7');
+			expect(body).toContain('name="image"');
+		});
+
+		it('should use the steps option on Qwen-Image-Edit', async () => {
+			const ctx = createContext({
+				prompt: 'make it blue',
+				binaryPropertyName: 'data',
+				model: 'QwenImageEdit_Plus_NF4',
+				options: { steps: 30, negativePrompt: 'blur' },
+			});
+
+			await image.edit.execute.call(ctx, 0);
+
+			const body = multipartText(lastRequest(ctx));
+			expect(field(body, 'steps')).toBe('30');
+			expect(field(body, 'negative_prompt')).toBe('blur');
+		});
+
+		it('should generate music at /audio/music', async () => {
+			const ctx = createContext({
+				caption: 'calm piano',
+				lyrics: '[Instrumental]',
+				duration: 20,
+				model: 'AceStep_1_5_XL_Turbo_INT8',
+				options: { bpm: 90 },
+			});
+
+			await audio.generateMusic.execute.call(ctx, 0);
+
+			const options = lastRequest(ctx);
+			expect(options.url).toBe('https://api.deapi.ai/api/v2/audio/music');
+			expect(options.body).toEqual({
+				caption: 'calm piano',
+				lyrics: '[Instrumental]',
+				duration: 20,
+				model: 'AceStep_1_5_XL_Turbo_INT8',
+				inference_steps: 8,
+				guidance_scale: 1,
+				seed: -1,
+				format: 'mp3',
+				bpm: 90,
+				webhook_url: 'https://n8n.example.com/webhook-waiting/42/webhook',
+			});
+		});
+
+		it('should describe a video from a URL at /videos/descriptions', async () => {
+			const ctx = createContext({
+				source: 'url',
+				videoUrl: 'https://www.youtube.com/watch?v=abc',
+				options: { preset: 'fast' },
+			});
+
+			await video.describe.execute.call(ctx, 0);
+
+			const options = lastRequest(ctx);
+			expect(options.url).toBe('https://api.deapi.ai/api/v2/videos/descriptions');
+			const body = multipartText(options);
+			expect(field(body, 'video_url')).toBe('https://www.youtube.com/watch?v=abc');
+			expect(field(body, 'model')).toBe('Marlin_2B');
+			expect(field(body, 'preset')).toBe('fast');
+			expect(body).not.toContain('name="include_metadata"');
+			expect(field(body, 'return_result_in_response')).toBe('1');
+		});
+
+		it('should describe an uploaded video as video_file', async () => {
+			const ctx = createContext({ source: 'binary', binaryPropertyName: 'data', options: {} });
+
+			await video.describe.execute.call(ctx, 0);
+
+			const body = multipartText(lastRequest(ctx));
+			expect(body).toContain('name="video_file"; filename="clip.mp3"');
+			expect(body).not.toContain('name="video_url"');
+		});
+
+		it('should create embeddings at /embeddings', async () => {
+			const ctx = createContext({ input: ['one', 'two'], model: 'Bge_M3_FP16', options: {} });
+
+			await text.embed.execute.call(ctx, 0);
+
+			const options = lastRequest(ctx);
+			expect(options.url).toBe('https://api.deapi.ai/api/v2/embeddings');
+			expect(options.body).toEqual({
+				input: ['one', 'two'],
+				model: 'Bge_M3_FP16',
+				return_result_in_response: true,
+				webhook_url: 'https://n8n.example.com/webhook-waiting/42/webhook',
+			});
+		});
+
+		it('should reject empty embedding input', async () => {
+			const ctx = createContext({ input: '', model: 'Bge_M3_FP16', options: {} });
+
+			await expect(text.embed.execute.call(ctx, 0)).rejects.toThrow('Input is empty');
+			expect(ctx.helpers.httpRequestWithAuthentication).not.toHaveBeenCalled();
 		});
 	});
 

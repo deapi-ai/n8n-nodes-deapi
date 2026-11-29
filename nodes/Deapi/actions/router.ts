@@ -5,6 +5,7 @@ import * as image from './image';
 import * as video from './video';
 import * as audio from './audio';
 import * as prompt from './prompt';
+import * as text from './text';
 
 export async function router(this: IExecuteFunctions) {
 	const returnData: INodeExecutionData[] = [];
@@ -32,6 +33,9 @@ export async function router(this: IExecuteFunctions) {
 		case 'prompt':
 			execute = prompt[deApiTypeData.operation].execute;
 			break;
+		case 'text':
+			execute = text[deApiTypeData.operation].execute;
+			break;
 		default:
 			throw new NodeOperationError(
 				this.getNode(),
@@ -42,17 +46,22 @@ export async function router(this: IExecuteFunctions) {
 	// Operations that use putExecutionToWait can only process one item per execution,
 	// because each execution supports only a single webhook callback to resume.
 	const waitingOperations = new Set([
+		'image:edit',
 		'image:generate',
+		'image:ocr',
 		'image:removeBackground',
 		'image:upscale',
+		'video:describe',
 		'video:generate',
 		'video:generateFromAudio',
 		'video:replace',
 		'video:transcribe',
 		'video:upscale',
 		'audio:cloneVoice',
+		'audio:generateMusic',
 		'audio:generateSpeech',
 		'audio:transcribe',
+		'text:embed',
 	]);
 	// Synchronous transcription returns the transcript in the same request, so it does not wait
 	const isSyncTranscription =
