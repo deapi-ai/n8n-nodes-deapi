@@ -9,6 +9,7 @@
 - Audio › Generate Music (`/audio/music`): ACE-Step 1.5 XL Turbo, MP3.
 - Video › Describe (`/videos/descriptions`): timestamped events and scenes of a video from a URL or a file (Marlin 2B), returned as `result`.
 - Text › Create Embeddings (`/embeddings`): BGE M3, one text or an array; returned as `result`.
+- **deAPI Chat Model** sub-node for AI Agent and LLM Chain nodes, using the deAPI OpenAI-compatible API (`https://oai.deapi.ai/v1`). The model list is loaded from `GET /v1/models` (chat models only); options: maximum tokens, reasoning effort (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`), temperature, top P, timeout. Chat requests are never retried automatically (each attempt is billed). Built on n8n's AI node SDK (`@n8n/ai-node-sdk`, a peer dependency provided by n8n), so it needs n8n 2.16 or newer.
 
 ### Changed
 - LTX-2.5 is now the default video model; LTX-2.3 stays available. Video › Generate lists LTX-2.5 22B first, with its own resolution presets. Video › Generate From Audio gets a **Model** parameter (LTX-2.5 22B or LTX-2.3 22B) instead of always using LTX-2.3. The new defaults apply to nodes added from now on (node version 1.1); workflows saved before keep running on LTX-2.3.
@@ -20,9 +21,10 @@
 - Dashboard links point to `app.deapi.ai` (webhook settings, billing).
 - Video Generate no longer sends steps and guidance to LTX-2.3, nor guidance to LTX-Video 0.9.8: the model catalogue marks them as not taking those parameters.
 - The credential test calls `GET /api/v2/key`.
+- The credential's Webhook Secret is optional. Operations that wait for a webhook, and the deAPI Trigger, stop with a clear error when it is empty.
 - The Resource list is sorted alphabetically (lint rule for five or more options); the default stays Image.
 - Errors are always thrown as n8n node errors (`NodeApiError` / `NodeOperationError`).
-- Node categories set to `Marketing & Content`, as the current community-node rules require.
+- Node categories set to `Marketing & Content` (deAPI, deAPI Trigger) and `Development` (deAPI Chat Model), as the current community-node rules require.
 - Operation names no longer repeat the resource shown above them: Image › Generate / Upscale, Video › Generate / Transcribe / Upscale, Audio › Transcribe. Only the displayed names changed; saved workflows keep working.
 - Node and credential icons use the themed `{ light, dark }` form (same icon for both).
 - Development: `@n8n/node-cli` and `n8n-workflow` updated; `npm run lint` and `@n8n/scan-community-package` pass.

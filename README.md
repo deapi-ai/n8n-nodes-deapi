@@ -22,7 +22,7 @@ To use this node, you need to configure the following credentials:
 | Field | Description |
 |-------|-------------|
 | **API Key** | Your deAPI API key. Get it from the [deAPI Quickstart Guide](https://docs.deapi.ai/quickstart#2-obtain-your-api-key). |
-| **Webhook Secret** | Secret used to verify webhook signatures. Configure it at [deAPI Webhook Settings](https://app.deapi.ai/settings/webhooks). |
+| **Webhook Secret** | Secret used to verify webhook signatures. Configure it at [deAPI Webhook Settings](https://app.deapi.ai/settings/webhooks). Optional: only operations that wait for a webhook and the deAPI Trigger need it (they stop with a clear error without it); the chat model, the prompt boosters and Fast transcription do not. |
 
 ## Operations
 
@@ -68,10 +68,28 @@ To use this node, you need to configure the following credentials:
 |-----------|-------------|--------|
 | **Create Embeddings** | Turn text (or an array of texts) into embedding vectors | BGE M3 |
 
-## Chat Models (LLMs)
+## Chat Model
 
-deAPI serves chat models through its OpenAI-compatible API, so you can use them in AI Agent and LLM Chain
-nodes with n8n's built-in **OpenAI Chat Model** node:
+The package includes a **deAPI Chat Model** sub-node. Connect it to an **AI Agent**, **Basic LLM Chain** or any
+other node that takes a chat model. It uses the deAPI OpenAI-compatible API (`https://oai.deapi.ai/v1`) with the
+same deAPI credential (only the API key is used).
+
+| Parameter | Description |
+|-----------|-------------|
+| **Model** | Loaded from `GET /v1/models` (chat models only). Defaults to `seed-2.0-mini`, the cheapest one |
+| **Maximum Number of Tokens** | Upper limit for the answer (reasoning tokens count toward it) |
+| **Reasoning Effort** | `none`, `minimal`, `low`, `medium`, `high`, `xhigh` (Extra High) or `max`. `none` and `minimal` turn reasoning off. Not every model accepts every value (for example `glm-5.3` takes only `low`, `high` and `max`). Model Default sends nothing |
+| **Sampling Temperature**, **Top P**, **Timeout** | Standard options |
+
+The node never retries a chat request by itself, because deAPI bills every attempt. Streaming, tool calling (for
+agents) and structured output work as with any OpenAI-compatible model. Prices and context sizes per model:
+[deAPI pricing](https://docs.deapi.ai/pricing).
+
+The chat model needs n8n 2.16 or newer (it is built on n8n's AI node SDK).
+
+### Using n8n's built-in OpenAI Chat Model instead
+
+On older n8n versions you can use the built-in **OpenAI Chat Model** node:
 
 1. Create an **OpenAI** credential with your deAPI API key and set **Base URL** to `https://oai.deapi.ai/v1`.
 2. In the OpenAI Chat Model node, pick the model **By ID** and enter a deAPI model, for example `seed-2.0-mini`.
@@ -115,6 +133,7 @@ The node uses the deAPI [API v2](https://docs.deapi.ai/api/v2/overview). See
 ## Compatibility
 
 - Tested with n8n version 2.3.4
+- The deAPI Chat Model sub-node needs n8n 2.16 or newer
 - Webhook-based operations require n8n to be accessible via HTTPS (Fast transcription does not)
 
 ## Example Workflow

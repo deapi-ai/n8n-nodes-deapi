@@ -52,6 +52,10 @@ describe('Deapi router', () => {
 
 	beforeEach(() => {
 		jest.clearAllMocks();
+		mockExecuteFunctions.getCredentials.mockResolvedValue({
+			apiKey: 'key',
+			webhookSecret: 'secret',
+		});
 	});
 
 	it.each(operationMocks)('should call the correct method', async (mock, resource, operation) => {
@@ -180,6 +184,30 @@ describe('Deapi router', () => {
 		expect(values).toContain('generate');
 		expect(values).not.toContain('replace');
 		expect(video.replace.description).toEqual([]);
+	});
+
+	it('should fail early in a waiting operation when the Webhook Secret is empty', async () => {
+		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) =>
+			parameter === 'resource' ? 'image' : 'generate',
+		);
+		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }]);
+		mockExecuteFunctions.getCredentials.mockResolvedValue({ apiKey: 'key', webhookSecret: '' });
+
+		await expect(router.call(mockExecuteFunctions)).rejects.toThrow(
+			'The deAPI credential has no Webhook Secret.',
+		);
+		expect(mockImageGenerate).not.toHaveBeenCalled();
+	});
+
+	it('should not need the Webhook Secret for operations that answer right away', async () => {
+		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) =>
+			parameter === 'resource' ? 'prompt' : 'boostImage',
+		);
+		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }]);
+		mockExecuteFunctions.getCredentials.mockResolvedValue({ apiKey: 'key' });
+		mockPromptBoostImage.mockResolvedValueOnce([{ json: { prompt: 'p' } }]);
+
+		await expect(router.call(mockExecuteFunctions)).resolves.toEqual([[{ json: { prompt: 'p' } }]]);
 	});
 
 	it('should continue on fail', async () => {

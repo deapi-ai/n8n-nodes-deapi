@@ -74,5 +74,6 @@ embeddings) the node downloads that file and parses it into JSON fields. If the 
 
 ## Chat (LLM)
 
-Chat is served only through the OpenAI-compatible API (`https://oai.deapi.ai/v1`), not through API v2. Use n8n's
-built-in OpenAI Chat Model node with the deAPI base URL; see the README.
+Chat is served only through the OpenAI-compatible API (`https://oai.deapi.ai/v1`), not through API v2. The package
+adds a `deAPI Chat Model` sub-node for AI Agent / LLM Chain nodes (n8n 2.16 or newer); on older n8n use the built-in
+OpenAI Chat Model node with the deAPI base URL. See the README.

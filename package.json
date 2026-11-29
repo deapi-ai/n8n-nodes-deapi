@@ -1,7 +1,7 @@
 {
 	"name": "n8n-nodes-deapi",
 	"version": "0.4.0",
-	"description": "n8n community node for deAPI - AI image generation, video generation, transcription and prompt optimization",
+	"description": "n8n community node for deAPI - AI image, video and music generation, transcription, OCR, embeddings, prompt boosting and a chat model for AI agents",
 	"license": "MIT",
 	"homepage": "https://deapi.ai/",
 	"keywords": [
@@ -20,7 +20,10 @@
 		"upscale",
 		"prompt-optimization",
 		"open-source-ai",
-		"gpu"
+		"gpu",
+		"llm",
+		"chat-model",
+		"ai-agent"
 	],
 	"author": {
 		"name": "deAPI",
@@ -47,12 +50,14 @@
 	],
 	"n8n": {
 		"n8nNodesApiVersion": 1,
+		"aiNodeSdkVersion": 1,
 		"credentials": [
 			"dist/credentials/DeApi.credentials.js"
 		],
 		"nodes": [
 			"dist/nodes/Deapi/Deapi.node.js",
-			"dist/nodes/Deapi/DeapiTrigger.node.js"
+			"dist/nodes/Deapi/DeapiTrigger.node.js",
+			"dist/nodes/DeapiChatModel/DeapiChatModel.node.js"
 		]
 	},
 	"devDependencies": {
@@ -68,7 +73,8 @@
 		"jest-mock-extended": "^4.0.0"
 	},
 	"peerDependencies": {
-		"n8n-workflow": "*"
+		"n8n-workflow": "*",
+		"@n8n/ai-node-sdk": "*"
 	},
 	"engines": {
 		"node": ">=22.0.0"
