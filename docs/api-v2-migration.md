@@ -43,6 +43,8 @@ put the execution to wait, resume on `job.completed` / `job.failed`.
 | Audio › Generate Music (new) | – | `POST /audio/music` (JSON) | `caption`, `lyrics`, `duration`, `inference_steps` (8), `guidance_scale` (1), `seed`, `format` (`mp3`), `model`, optional `bpm`, `keyscale`, `timesignature`, `vocal_language` |
 | Prompt › Image Prompt Booster | `POST /prompt/image` (JSON) | `POST /prompts/enhancements` (multipart) | adds `type: images.generations` and `model_slug` |
 | Prompt › Video Prompt Booster | `POST /prompt/video` (multipart) | `POST /prompts/enhancements` (multipart) | adds `type: videos.generations` and `model_slug` |
+| Web › Search (new) | – | `POST /web/search` (JSON) | `query`, `mode`, `limit`, `goal`, `only_domains`, `skip_domains`, `published_after`, `published_before`, `country`, `include` (`text`, `excerpts`, `summary`, `freshness_hours`); synchronous, `cost` in the response |
+| Web › Get Contents (new) | – | `POST /web/contents` (JSON) | `urls`, `text`, `excerpts`, `summary`, `freshness_hours`; synchronous, per-page `status` |
 | Text › Create Embeddings (new) | – | `POST /embeddings` (JSON) | `input`, `model`; `return_result_in_response` |
 
 ### Transcription model
@@ -66,6 +68,12 @@ the default and saved workflows do not switch model.
 The webhook carries only `result_url`. For operations that produce text (transcription, OCR, video description,
 embeddings) the node downloads that file and parses it into JSON fields. If the file cannot be read, the node reads
 `GET /jobs/{id}` (`result`, filled because the job is submitted with `return_result_in_response: true`).
+
+## Model lists
+
+Model dropdowns are loaded from `GET /models?filter[inference_types]=<type>&limit=100` (all pages), with the
+built-in lists as a fallback. `FluidSpeechPro` (Fast transcription) is not listed by the catalogue and stays a
+static id.
 
 ## Dashboard links
 

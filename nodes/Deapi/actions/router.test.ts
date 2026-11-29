@@ -6,6 +6,7 @@ import * as video from './video';
 import * as audio from './audio';
 import * as prompt from './prompt';
 import * as text from './text';
+import * as web from './web';
 import { router } from './router';
 
 describe('Deapi router', () => {
@@ -15,6 +16,8 @@ describe('Deapi router', () => {
 	const mockVideoDescribe = jest.spyOn(video.describe, 'execute');
 	const mockAudioGenerateMusic = jest.spyOn(audio.generateMusic, 'execute');
 	const mockTextEmbed = jest.spyOn(text.embed, 'execute');
+	const mockWebSearch = jest.spyOn(web.search, 'execute');
+	const mockWebGetContents = jest.spyOn(web.getContents, 'execute');
 	const mockImageGenerate = jest.spyOn(image.generate, 'execute');
 	const mockImageRemoveBackground = jest.spyOn(image.removeBackground, 'execute');
 	const mockImageUpscale = jest.spyOn(image.upscale, 'execute');
@@ -35,6 +38,8 @@ describe('Deapi router', () => {
 		[mockVideoDescribe, 'video', 'describe'],
 		[mockAudioGenerateMusic, 'audio', 'generateMusic'],
 		[mockTextEmbed, 'text', 'embed'],
+		[mockWebSearch, 'web', 'search'],
+		[mockWebGetContents, 'web', 'getContents'],
 		[mockImageGenerate, 'image', 'generate'],
 		[mockImageRemoveBackground, 'image', 'removeBackground'],
 		[mockImageUpscale, 'image', 'upscale'],
@@ -180,6 +185,19 @@ describe('Deapi router', () => {
 		expect(values).toContain('generate');
 		expect(values).not.toContain('replace');
 		expect(video.replace.description).toEqual([]);
+	});
+
+	it('should process every item for web operations (synchronous)', async () => {
+		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) =>
+			parameter === 'resource' ? 'web' : 'search',
+		);
+		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }, { json: {} }]);
+		mockWebSearch.mockResolvedValue([{ json: { url: 'https://a.example' } }]);
+
+		const result = await router.call(mockExecuteFunctions);
+
+		expect(mockWebSearch).toHaveBeenCalledTimes(2);
+		expect(result[0]).toHaveLength(2);
 	});
 
 	it('should continue on fail', async () => {

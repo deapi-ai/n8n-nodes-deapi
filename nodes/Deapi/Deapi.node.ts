@@ -15,7 +15,9 @@ import * as video from './actions/video';
 import * as audio from './actions/audio';
 import * as prompt from './actions/prompt';
 import * as text from './actions/text';
+import * as web from './actions/web';
 import { router } from './actions/router';
+import { loadOptions } from './actions/loadOptions';
 import { verifyWebhookSignature } from './helpers/webhook-verification';
 import { downloadAndPrepareBinaryData } from './helpers/binary-data';
 import { TEXT_RESULT_OPERATIONS, fetchTextResult, parseTextResult } from './helpers/job-result';
@@ -45,7 +47,7 @@ export class Deapi implements INodeType {
 		defaultVersion: 1.1,
 		subtitle: '={{ $parameter["resource"] + ": " + $parameter["operation"] }}',
 		description:
-			'Generate and edit images, videos, speech and music, transcribe audio and video, read text from images, create embeddings and boost prompts using deAPI AI models',
+			'Generate and edit images, videos, speech and music, transcribe audio and video, read text from images, create embeddings, search the web and boost prompts using deAPI AI models',
 		defaults: {
 			name: 'deAPI',
 		},
@@ -86,6 +88,10 @@ export class Deapi implements INodeType {
 						name: 'Video',
 						value: 'video',
 					},
+					{
+						name: 'Web',
+						value: 'web',
+					},
 				],
 				default: 'image',
 			},
@@ -94,7 +100,12 @@ export class Deapi implements INodeType {
 			...audio.description,
 			...prompt.description,
 			...text.description,
+			...web.description,
 		],
+	};
+
+	methods = {
+		loadOptions,
 	};
 
 	async execute(this: IExecuteFunctions) {

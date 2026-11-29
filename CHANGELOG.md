@@ -9,6 +9,8 @@
 - Audio › Generate Music (`/audio/music`): ACE-Step 1.5 XL Turbo, MP3.
 - Video › Describe (`/videos/descriptions`): timestamped events and scenes of a video from a URL or a file (Marlin 2B), returned as `result`.
 - Text › Create Embeddings (`/embeddings`): BGE M3, one text or an array; returned as `result`.
+- **Web** resource: **Search** (`/web/search`) and **Get Contents** (`/web/contents`). Synchronous; one item per result by default, each with `request_id` and `call_cost`. Pages that could not be read keep their `status` (and `reason` for `unknown`). Web search is in limited availability; accounts without access get a 404.
+- Model dropdowns for image generation and editing, OCR, video generation, speech, music and embeddings are loaded from `GET /api/v2/models` (filtered by inference type), with the built-in lists as a fallback. Models without built-in settings use their catalogue defaults.
 
 ### Changed
 - LTX-2.5 is now the default video model; LTX-2.3 stays available. Video › Generate lists LTX-2.5 22B first, with its own resolution presets. Video › Generate From Audio gets a **Model** parameter (LTX-2.5 22B or LTX-2.3 22B) instead of always using LTX-2.3. The new defaults apply to nodes added from now on (node version 1.1); workflows saved before keep running on LTX-2.3.

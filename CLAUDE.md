@@ -200,5 +200,7 @@ This ensures the workflow only proceeds when the generation is actually complete
 - Do not use external dependencies in any operation's implementation to satisfy the requirements of the linter
 - Resolution options vary by model and are conditionally displayed using `displayOptions`
 - Every job-based operation waits for completion via webhook - there is no option to skip waiting and get just the request_id. The exception is Audio > Transcribe in Fast mode (`/audio/transcriptions/sync`, fast transcription for short audio clips), which returns the transcript in the same request. Do not hardcode its limits: the API states them in its 422 messages
+- Model dropdowns use `loadOptionsMethod` (`actions/loadOptions.ts`, `helpers/models.ts`): `GET /models` filtered by inference type, falling back to each operation's exported `MODEL_OPTIONS`. Models not in `MODEL_OPTIONS` get their defaults from the catalogue card at execute time
+- The Web resource (`actions/web/`) is synchronous: no webhook, all items processed, results returned as items with `request_id` and `call_cost`
 - Text results (transcription, OCR, video description, embeddings) are read from `result_url` on `job.completed` (see `helpers/job-result.ts`)
 - Multipart booleans are sent as `1` / `0` (the form encoding the API validator accepts)

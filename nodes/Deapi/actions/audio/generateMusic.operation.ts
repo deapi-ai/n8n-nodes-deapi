@@ -3,11 +3,21 @@ import {
 	IExecuteFunctions,
 	INodeExecutionData,
 	INodeProperties,
+	INodePropertyOptions,
 	updateDisplayOptions,
 } from 'n8n-workflow';
 
 import { apiRequest } from '../../transport';
 import { waitForWebhook } from '../../helpers/wait';
+import { cardNumber, findModelCard } from '../../helpers/models';
+
+/** Built-in model list: shown when the catalogue (GET /models) cannot be read. */
+export const MODEL_OPTIONS: INodePropertyOptions[] = [
+	{
+		name: 'ACE-Step 1.5 XL Turbo INT8',
+		value: 'AceStep_1_5_XL_Turbo_INT8',
+	},
+];
 
 const properties: INodeProperties[] = [
 	{
@@ -45,15 +55,14 @@ const properties: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Model',
+		displayName: 'Model Name or ID',
 		name: 'model',
 		type: 'options',
-		options: [
-			{
-				name: 'ACE-Step 1.5 XL Turbo INT8',
-				value: 'AceStep_1_5_XL_Turbo_INT8',
-			},
-		],
+		description:
+			'The model to use for music generation. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		typeOptions: {
+			loadOptionsMethod: 'getMusicModels',
+		},
 		default: 'AceStep_1_5_XL_Turbo_INT8',
 	},
 	{
@@ -129,6 +138,24 @@ const properties: INodeProperties[] = [
 	},
 ];
 
+/** A value fixed by the model (min = max), else its default, from the model card. */
+function pickValue(
+	card: Parameters<typeof cardNumber>[0],
+	limit: 'steps' | 'guidance',
+	defaultKeys: string[],
+): number | undefined {
+	const min = cardNumber(card, 'limits', `min_${limit}`);
+	const max = cardNumber(card, 'limits', `max_${limit}`);
+	if (min !== undefined && min === max) {
+		return min;
+	}
+	for (const key of defaultKeys) {
+		const value = cardNumber(card, 'defaults', key);
+		if (value !== undefined) return value;
+	}
+	return min;
+}
+
 const displayOptions = {
 	show: {
 		operation: ['generateMusic'],
@@ -145,6 +172,16 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	const model = this.getNodeParameter('model', i) as string;
 	const options = this.getNodeParameter('options', i);
 
+	// The built-in ACE-Step turbo models run a fixed 8 steps at guidance 1. For other models the
+	// values come from the model's card: a fixed value when min = max, otherwise its default.
+	let inferenceSteps = 8;
+	let guidanceScale = 1;
+	if (!MODEL_OPTIONS.some((option) => option.value === model)) {
+		const card = await findModelCard(this, ['txt2music'], model);
+		inferenceSteps = pickValue(card, 'steps', ['inference_steps', 'steps']) ?? inferenceSteps;
+		guidanceScale = pickValue(card, 'guidance', ['guidance_scale', 'guidance']) ?? guidanceScale;
+	}
+
 	const webhookUrl = await waitForWebhook(this, i, (options.waitTimeout as number) ?? 180);
 
 	const body: IDataObject = {
@@ -152,9 +189,8 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		lyrics: lyrics || '[Instrumental]',
 		duration,
 		model,
-		// The ACE-Step turbo model runs a fixed 8 steps at guidance 1
-		inference_steps: 8,
-		guidance_scale: 1,
+		inference_steps: inferenceSteps,
+		guidance_scale: guidanceScale,
 		seed: (options.seed as number | undefined) ?? -1,
 		format: 'mp3',
 		webhook_url: webhookUrl,

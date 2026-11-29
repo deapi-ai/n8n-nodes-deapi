@@ -68,6 +68,29 @@ To use this node, you need to configure the following credentials:
 |-----------|-------------|--------|
 | **Create Embeddings** | Turn text (or an array of texts) into embedding vectors | BGE M3 |
 
+### Web
+
+| Operation | Description |
+|-----------|-------------|
+| **Search** | Search the live web; optionally get each result's clean text, the most relevant excerpts and an AI-written summary. Filters: domains, publication dates, country preference |
+| **Get Contents** | Read known pages (one or more URLs) as clean text, excerpts or a summary |
+
+Web operations answer right away (no webhook, no waiting). By default every result becomes its own item; every
+item carries `request_id` and `call_cost`, the USD charged for the whole call. Get Contents keeps each page's
+`status`: pages that could not be read (`not_found`, `timeout`, `blocked`, `unknown` with an optional `reason`, …)
+stay in the output and are not charged. Prices: [deAPI pricing](https://docs.deapi.ai/pricing).
+
+Web search is in limited availability; accounts without access get a 404.
+
+### Model lists
+
+The model dropdowns (image generation and editing, OCR, video generation, speech, music, embeddings) are loaded
+from your account's model catalogue (`GET /api/v2/models`), so new models show up without a node update. When
+the catalogue cannot be read, the node shows its built-in list. For a model the node has no built-in settings
+for, it uses the model's own defaults from the catalogue (size, steps, frames, voice). The prompt boosters keep a
+fixed list of models that have a prompt guide, and Fast transcription uses its own model, which the catalogue
+does not list.
+
 ## Chat Models (LLMs)
 
 deAPI serves chat models through its OpenAI-compatible API, so you can use them in AI Agent and LLM Chain

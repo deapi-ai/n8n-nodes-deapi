@@ -11,7 +11,9 @@ import type { TextToVideoRequest, ImageToVideoRequest } from '../../helpers/inte
 import { apiRequest } from '../../transport';
 import { getBinaryDataFile } from '../../helpers/binary-data';
 import { generateFormdataBody } from '../../helpers/formdata';
+import { cardNumber, findModelCard } from '../../helpers/models';
 
+/** Built-in model list: shown when the catalogue (GET /models) cannot be read. */
 export const MODEL_OPTIONS: INodePropertyOptions[] = [
 	{
 		name: 'LTX-2.5 22B Distilled INT8',
@@ -77,13 +79,17 @@ const properties: INodeProperties[] = [
 	// n8n does not save parameters left at their default, so node version 1 keeps LTX-2.3 as the default:
 	// workflows saved with it stay on LTX-2.3. New nodes (version 1.1) default to LTX-2.5.
 	{
-		displayName: 'Model',
+		displayName: 'Model Name or ID',
 		name: 'model',
 		type: 'options',
-		description: 'The model to use for video generation',
+		description:
+			'The model to use for video generation. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		typeOptions: {
+			loadOptionsMethod: 'getVideoGenerationModels',
+			loadOptionsDependsOn: ['source'],
+		},
 		default: 'Ltx2_3_22B_Dist_INT8',
 		required: true,
-		options: MODEL_OPTIONS,
 		displayOptions: {
 			show: {
 				'@version': [1],
@@ -91,13 +97,17 @@ const properties: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Model',
+		displayName: 'Model Name or ID',
 		name: 'model',
 		type: 'options',
-		description: 'The model to use for video generation',
+		description:
+			'The model to use for video generation. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		typeOptions: {
+			loadOptionsMethod: 'getVideoGenerationModels',
+			loadOptionsDependsOn: ['source'],
+		},
 		default: 'Ltx2_5_22B_Dist_INT8',
 		required: true,
-		options: MODEL_OPTIONS,
 		displayOptions: {
 			show: {
 				'@version': [{ _cnd: { gte: 1.1 } }],
@@ -488,11 +498,13 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	const options = this.getNodeParameter('options', i);
 
 	// Frames
-	const frames = (options.Ltx1Frames ?? options.Ltx2Frames) as number | undefined;
+	let frames = (options.Ltx1Frames ?? options.Ltx2Frames) as number | undefined;
 
-	// FPS and steps. Guidance is not sent: the model catalogue marks all models as taking no guidance,
-	// and LTX-2.5 and LTX-2.3 as taking no steps either (LTX-Video 0.9.8 runs one fixed step).
+	// FPS and steps of the built-in models. They get no guidance: the catalogue marks all of them as
+	// taking none, and LTX-2.5 and LTX-2.3 as taking no steps either (LTX-Video 0.9.8 runs one fixed step).
 	let fps: number, steps: number | undefined;
+	// Set only for models without built-in settings whose catalogue card gives one
+	let guidance: number | undefined;
 	if (model === 'Ltx2_5_22B_Dist_INT8' || model === 'Ltx2_3_22B_Dist_INT8') {
 		fps = 24;
 		steps = undefined;
@@ -566,6 +578,19 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		}
 	}
 
+	// A model the node has no built-in settings for (new in the catalogue): use the model's defaults
+	if (!MODEL_OPTIONS.some((option) => option.value === model)) {
+		const card = await findModelCard(this, [source === 'text' ? 'txt2video' : 'img2video'], model);
+		if (size == null) {
+			width = cardNumber(card, 'defaults', 'width') ?? width;
+			height = cardNumber(card, 'defaults', 'height') ?? height;
+		}
+		frames = frames ?? cardNumber(card, 'defaults', 'frames');
+		fps = cardNumber(card, 'defaults', 'fps') ?? cardNumber(card, 'limits', 'min_fps') ?? fps;
+		steps = cardNumber(card, 'defaults', 'steps') ?? steps;
+		guidance = cardNumber(card, 'defaults', 'guidance') ?? guidance;
+	}
+
 	// Negative Prompt
 	const negativePrompt = options.negativePrompt as string | undefined;
 
@@ -599,6 +624,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 			negative_prompt: negativePrompt,
 			seed: seed,
 			steps: steps,
+			guidance: guidance,
 			fps: fps,
 			webhook_url: webhookUrl,
 		};
@@ -634,6 +660,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 			negative_prompt: negativePrompt ?? null,
 			seed: seed,
 			steps: steps,
+			guidance: guidance,
 			fps: fps,
 			webhook_url: webhookUrl,
 		};
