@@ -16,6 +16,7 @@ import { generateFormdataBody } from '../../helpers/formdata';
 import { SYNC_TRANSCRIPTION_MODEL, TRANSCRIPTION_MODEL } from '../../helpers/constants';
 import { waitForWebhook } from '../../helpers/wait';
 import { unwrapResponse } from '../../helpers/response';
+import { toNodeError } from '../../helpers/errors';
 
 const properties: INodeProperties[] = [
 	{
@@ -228,7 +229,7 @@ async function transcribeSync(
 				},
 			);
 		}
-		throw error;
+		throw toNodeError(this.getNode(), error);
 	}
 
 	// { request_id, transcription, duration, language, price, ts_level?, segments? }

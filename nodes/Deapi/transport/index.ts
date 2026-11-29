@@ -6,6 +6,8 @@ import type {
 	IWebhookFunctions,
 } from 'n8n-workflow';
 
+import { toNodeError } from '../helpers/errors';
+
 /** Base URL of the deAPI native API v2. */
 export const API_BASE_URL = 'https://api.deapi.ai/api/v2';
 
@@ -43,10 +45,12 @@ export async function apiRequest(
 	try {
 		return await this.helpers.httpRequestWithAuthentication.call(this, 'deApi', options);
 	} catch (error) {
-		if (error.httpCode === '429') {
-			error.message =
+		const nodeError = toNodeError(this.getNode(), error);
+		const httpCode = error?.httpCode ?? ('httpCode' in nodeError ? nodeError.httpCode : undefined);
+		if (String(httpCode) === '429') {
+			nodeError.message =
 				'Rate limit exceeded. Upgrade to Premium at https://app.deapi.ai/billing to remove daily caps.';
 		}
-		throw error;
+		throw nodeError;
 	}
 }

@@ -13,6 +13,9 @@
 - Multipart booleans are sent as `1` / `0`.
 - Dashboard links point to `app.deapi.ai` (webhook settings, billing).
 - The credential test calls `GET /api/v2/key`.
+- Errors are always thrown as n8n node errors (`NodeApiError` / `NodeOperationError`).
+- Node categories set to `Marketing & Content`, as the current community-node rules require.
+- Development: `@n8n/node-cli` and `n8n-workflow` updated; `npm run lint` and `@n8n/scan-community-package` pass.
 
 ### Breaking
 - Image and Video Prompt Booster: the API v1 boosters were removed upstream. Both operations now call the unified prompt booster and take a new **Target Model** parameter (defaults: FLUX.2 Klein 4B for images, LTX-2.3 22B for video). The booster returns 422 for a model without a prompt guide.

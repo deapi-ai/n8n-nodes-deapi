@@ -6,7 +6,9 @@ import type {
 	IWebhookResponseData,
 	INodeExecutionData,
 	IDataObject,
+	IWebhookDescription,
 } from 'n8n-workflow';
+import { NodeConnectionTypes } from 'n8n-workflow';
 
 import * as image from './actions/image';
 import * as video from './actions/video';
@@ -16,6 +18,20 @@ import { router } from './actions/router';
 import { verifyWebhookSignature } from './helpers/webhook-verification';
 import { downloadAndPrepareBinaryData } from './helpers/binary-data';
 import { TEXT_RESULT_OPERATIONS, fetchTextResult, parseTextResult } from './helpers/job-result';
+
+/**
+ * The resume webhook of a waiting execution (like n8n's Wait node): deAPI calls it back with the job
+ * result. Nothing is registered on deAPI, so the node has no webhookMethods lifecycle.
+ */
+const RESUME_WEBHOOKS: IWebhookDescription[] = [
+	{
+		name: 'default',
+		httpMethod: 'POST',
+		responseMode: 'onReceived',
+		path: 'webhook',
+		restartWebhook: true,
+	},
+];
 
 export class Deapi implements INodeType {
 	description: INodeTypeDescription = {
@@ -31,23 +47,15 @@ export class Deapi implements INodeType {
 			name: 'deAPI',
 		},
 		usableAsTool: true,
-		inputs: ['main'],
-		outputs: ['main'],
+		inputs: [NodeConnectionTypes.Main],
+		outputs: [NodeConnectionTypes.Main],
 		credentials: [
 			{
 				name: 'deApi',
 				required: true,
 			},
 		],
-		webhooks: [
-			{
-				name: 'default',
-				httpMethod: 'POST',
-				responseMode: 'onReceived',
-				path: 'webhook',
-				restartWebhook: true,
-			},
-		],
+		webhooks: RESUME_WEBHOOKS,
 		properties: [
 			{
 				displayName: 'Resource',

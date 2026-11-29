@@ -59,6 +59,16 @@ To use this node, you need to configure the following credentials:
 | **Image Prompt Booster** | Optimize a prompt for a text-to-image model (choose the target model) |
 | **Video Prompt Booster** | Optimize a prompt for a text/image-to-video model (choose the target model) |
 
+## Chat Models (LLMs)
+
+deAPI serves chat models through its OpenAI-compatible API, so you can use them in AI Agent and LLM Chain
+nodes with n8n's built-in **OpenAI Chat Model** node:
+
+1. Create an **OpenAI** credential with your deAPI API key and set **Base URL** to `https://oai.deapi.ai/v1`.
+2. In the OpenAI Chat Model node, pick the model **By ID** and enter a deAPI model, for example `seed-2.0-mini`.
+   The list of chat models and their prices: [deAPI pricing](https://docs.deapi.ai/pricing).
+3. If your n8n version offers a Responses API option, leave it off: deAPI serves Chat Completions only.
+
 ## How It Works
 
 Generation operations (image, video, transcription) use a webhook-based waiting pattern:
@@ -91,7 +101,7 @@ The node uses the deAPI [API v2](https://docs.deapi.ai/api/v2/overview). See
 ## Compatibility
 
 - Tested with n8n version 2.3.4
-- Webhook-based operations require n8n to be accessible via HTTPS
+- Webhook-based operations require n8n to be accessible via HTTPS (synchronous transcription does not)
 
 ## Example Workflow
 

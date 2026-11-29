@@ -6,6 +6,7 @@ import type {
 	IWebhookFunctions,
 	IWebhookResponseData,
 } from 'n8n-workflow';
+import { NodeConnectionTypes } from 'n8n-workflow';
 
 import { verifyWebhookSignature } from './helpers/webhook-verification';
 import { downloadAndPrepareBinaryData } from './helpers/binary-data';
@@ -30,7 +31,7 @@ export class DeapiTrigger implements INodeType {
 			},
 		],
 		inputs: [],
-		outputs: ['main'],
+		outputs: [NodeConnectionTypes.Main],
 		webhooks: [
 			{
 				name: 'default',

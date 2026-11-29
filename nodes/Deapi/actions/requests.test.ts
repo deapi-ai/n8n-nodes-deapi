@@ -1,11 +1,26 @@
-/* eslint-disable @n8n/community-nodes/no-restricted-imports */
 import { mockDeep } from 'jest-mock-extended';
-import type { IBinaryData, IDataObject, IExecuteFunctions, IHttpRequestOptions } from 'n8n-workflow';
+import type {
+	IBinaryData,
+	IDataObject,
+	IExecuteFunctions,
+	IHttpRequestOptions,
+	INode,
+} from 'n8n-workflow';
+import { NodeApiError } from 'n8n-workflow';
 
 import * as audio from './audio';
 import * as image from './image';
 import * as prompt from './prompt';
 import * as video from './video';
+
+const node: INode = {
+	id: '1',
+	name: 'deAPI',
+	type: 'n8n-nodes-deapi.deapi',
+	typeVersion: 1,
+	position: [0, 0],
+	parameters: {},
+};
 
 /** Builds an execute-functions mock that answers getNodeParameter from `params`. */
 function createContext(params: Record<string, unknown>, response: unknown = { data: { request_id: 'r1' } }) {
@@ -14,6 +29,7 @@ function createContext(params: Record<string, unknown>, response: unknown = { da
 		(name: string, _i: number, fallback?: unknown) => (name in params ? params[name] : fallback),
 	);
 	ctx.getInputData.mockReturnValue([{ json: { in: 1 } }]);
+	ctx.getNode.mockReturnValue(node);
 	ctx.evaluateExpression.mockReturnValue('https://n8n.example.com/webhook-waiting/42');
 	ctx.helpers.assertBinaryData.mockReturnValue({
 		fileName: 'clip.mp3',
@@ -165,10 +181,13 @@ describe('API v2 requests', () => {
 				includeTimestamps: false,
 				options: {},
 			});
-			const tooLong = Object.assign(new Error('The audio is 66.0 s long'), { httpCode: '422' });
+			const tooLong = new NodeApiError(node, { message: 'The audio is 66.0 s long' }, {
+				message: 'The audio is 66.0 s long',
+				httpCode: '422',
+			});
 			ctx.helpers.httpRequestWithAuthentication.mockRejectedValue(tooLong);
 
-			await expect(audio.transcribe.execute.call(ctx, 0)).rejects.toThrow('The audio is 66.0 s long');
+			await expect(audio.transcribe.execute.call(ctx, 0)).rejects.toBe(tooLong);
 		});
 	});
 

@@ -1,8 +1,8 @@
-/* eslint-disable @n8n/community-nodes/no-restricted-imports */
 import type { IBinaryData, IExecuteFunctions, IWebhookFunctions } from 'n8n-workflow';
-import type { Readable } from 'stream';
 import { mockDeep } from 'jest-mock-extended';
 import { getBinaryDataFile, downloadAndPrepareBinaryData } from './binary-data';
+
+type BinaryStream = Awaited<ReturnType<IExecuteFunctions['helpers']['getBinaryStream']>>;
 
 describe('getBinaryDataFile', () => {
 	beforeEach(() => {
@@ -82,7 +82,7 @@ describe('getBinaryDataFile', () => {
 				mimeType: 'application/octet-stream',
 				id: 'external-file-id-123',
 			} as IBinaryData);
-			mockContext.helpers.getBinaryStream.mockResolvedValue(mockStream() as unknown as Readable);
+			mockContext.helpers.getBinaryStream.mockResolvedValue(mockStream() as unknown as BinaryStream);
 
 			const result = await getBinaryDataFile(mockContext, 0, 'data');
 
@@ -112,7 +112,7 @@ describe('getBinaryDataFile', () => {
 				mimeType: 'text/plain',
 				id: 'file-id',
 			} as IBinaryData);
-			mockContext.helpers.getBinaryStream.mockResolvedValue(mockStream() as unknown as Readable);
+			mockContext.helpers.getBinaryStream.mockResolvedValue(mockStream() as unknown as BinaryStream);
 
 			const result = await getBinaryDataFile(mockContext, 0, 'data');
 
@@ -132,7 +132,7 @@ describe('getBinaryDataFile', () => {
 				mimeType: 'image/png',
 				id: 'file-id',
 			} as IBinaryData);
-			mockContext.helpers.getBinaryStream.mockResolvedValue(mockStream() as unknown as Readable);
+			mockContext.helpers.getBinaryStream.mockResolvedValue(mockStream() as unknown as BinaryStream);
 
 			const result = await getBinaryDataFile(mockContext, 0, 'data');
 
@@ -152,7 +152,7 @@ describe('getBinaryDataFile', () => {
 				mimeType: 'text/plain',
 				id: 'file-id',
 			} as IBinaryData);
-			mockContext.helpers.getBinaryStream.mockResolvedValue(mockStream() as unknown as Readable);
+			mockContext.helpers.getBinaryStream.mockResolvedValue(mockStream() as unknown as BinaryStream);
 
 			const result = await getBinaryDataFile(mockContext, 0, 'data');
 

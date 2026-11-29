@@ -72,15 +72,14 @@ export async function router(this: IExecuteFunctions) {
 				continue;
 			} else {
 				// Adding `itemIndex` allows other workflows to handle this error
-				if (error.context) {
-					error.context.itemIndex = i;
-					throw error;
-				}
-
-				throw new NodeOperationError(this.getNode(), error, {
-					itemIndex: i,
-					description: error.description,
-				});
+				const nodeError = error.context
+					? error
+					: new NodeOperationError(this.getNode(), error, {
+							itemIndex: i,
+							description: error.description,
+						});
+				nodeError.context.itemIndex = i;
+				throw nodeError;
 			}
 		}
 	}
