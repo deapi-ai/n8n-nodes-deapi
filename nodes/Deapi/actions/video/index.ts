@@ -7,6 +7,7 @@ import * as replace from './replace.operation';
 import * as transcribe from './transcribe.operation';
 import * as upscale from './upscale.operation';
 
+// `replace` is no longer offered (retired); it stays exported so saved workflows get a clear error
 export { describe, generate, generateFromAudio, replace, transcribe, upscale };
 
 export const description: INodeProperties[] = [
@@ -35,12 +36,6 @@ export const description: INodeProperties[] = [
 				description: 'Generates a video conditioned on an audio file and text prompt',
 			},
 			{
-				name: 'Replace Person in Video',
-				value: 'replace',
-				action: 'Replace person in video',
-				description: 'Replaces a person in a video with a character from a reference image',
-			},
-			{
 				name: 'Transcribe a Video',
 				value: 'transcribe',
 				action: 'Transcribe a video',
@@ -63,7 +58,6 @@ export const description: INodeProperties[] = [
 	...describe.description,
 	...generate.description,
 	...generateFromAudio.description,
-	...replace.description,
 	...transcribe.description,
 	...upscale.description,
 ];

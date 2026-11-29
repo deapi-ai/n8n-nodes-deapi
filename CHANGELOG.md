@@ -25,6 +25,7 @@
 - Development: `@n8n/node-cli` and `n8n-workflow` updated; `npm run lint` and `@n8n/scan-community-package` pass.
 
 ### Breaking
+- Video › Replace removed: the model was retired; use deAPI's video animation with reference images/videos (`POST /api/v2/videos/animations`, see https://docs.deapi.ai). Workflows saved with it stop with that message.
 - Image and Video Prompt Booster: the API v1 boosters were removed upstream. Both operations now call the unified prompt booster and take a new **Target Model** parameter (defaults: FLUX.2 Klein 4B for images, LTX-2.3 22B for video). The booster returns 422 for a model without a prompt guide.
 - Video Generate: LTX-2 19B is no longer offered and was removed from the list. Workflows that still select it run on LTX-2.3 22B.
 

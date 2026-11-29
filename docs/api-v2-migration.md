@@ -31,7 +31,7 @@ put the execution to wait, resume on `job.completed` / `job.failed`.
 | Video › Generate (text) | `POST /txt2video` (JSON) | `POST /videos/generations` (JSON) | none |
 | Video › Generate (image) | `POST /img2video` (multipart) | `POST /videos/animations` (multipart) | none (`first_frame_image`, `last_frame_image`) |
 | Video › Generate From Audio | `POST /aud2video` (multipart) | `POST /videos/audio-syncs` | none |
-| Video › Replace | `POST /videos/replace` (multipart) | `POST /videos/replacements` | none |
+| Video › Replace | `POST /videos/replace` (multipart) | removed: the model was retired; use `POST /videos/animations` with reference images/videos | – |
 | Video › Upscale | `POST /vid-upscale` (multipart) | `POST /videos/upscales` | none |
 | Video › Transcribe (URL) | `POST /vid2txt` (JSON, `video_url`) | `POST /audio/transcriptions` (JSON) | `video_url` → `source_url` |
 | Video › Transcribe (file) | `POST /videofile2txt` (multipart, `video`) | `POST /audio/transcriptions` (multipart) | `video` → `source_file` |

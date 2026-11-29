@@ -54,7 +54,6 @@ export async function router(this: IExecuteFunctions) {
 		'video:describe',
 		'video:generate',
 		'video:generateFromAudio',
-		'video:replace',
 		'video:transcribe',
 		'video:upscale',
 		'audio:cloneVoice',

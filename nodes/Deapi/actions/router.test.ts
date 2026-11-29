@@ -156,6 +156,32 @@ describe('Deapi router', () => {
 		expect(mockAudioTranscribe).toHaveBeenCalledTimes(1);
 	});
 
+	it('should stop a saved Video › Replace workflow with a clear message', async () => {
+		mockVideoReplace.mockRestore();
+		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) =>
+			parameter === 'resource' ? 'video' : 'replace',
+		);
+		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }]);
+		mockExecuteFunctions.continueOnFail.mockReturnValue(false);
+
+		await expect(router.call(mockExecuteFunctions)).rejects.toThrow(
+			'Video replace was retired by deAPI; use video animation with reference images/videos — see https://docs.deapi.ai',
+		);
+		expect(mockExecuteFunctions.putExecutionToWait).not.toHaveBeenCalled();
+		expect(mockExecuteFunctions.helpers.httpRequestWithAuthentication).not.toHaveBeenCalled();
+	});
+
+	it('should not offer Video › Replace any more', () => {
+		const operation = video.description.find(
+			(property) => property.name === 'operation' && property.displayOptions?.show?.resource?.includes('video'),
+		);
+		const values = ((operation?.options ?? []) as Array<{ value: string }>).map((o) => o.value);
+
+		expect(values).toContain('generate');
+		expect(values).not.toContain('replace');
+		expect(video.replace.description).toEqual([]);
+	});
+
 	it('should continue on fail', async () => {
 		mockExecuteFunctions.continueOnFail.mockReturnValue(true);
 		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) =>
