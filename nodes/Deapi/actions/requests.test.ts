@@ -6,7 +6,7 @@ import type {
 	IHttpRequestOptions,
 	INode,
 } from 'n8n-workflow';
-import { NodeApiError } from 'n8n-workflow';
+import { NodeApiError, NodeOperationError } from 'n8n-workflow';
 
 import * as audio from './audio';
 import * as image from './image';
@@ -101,7 +101,7 @@ describe('API v2 requests', () => {
 		});
 	});
 
-	describe('audio transcription (synchronous)', () => {
+	describe('audio transcription (fast)', () => {
 		const syncResponse = {
 			data: {
 				request_id: 'a1b2',
@@ -113,6 +113,13 @@ describe('API v2 requests', () => {
 				segments: [{ start: 0, end: 1.1, text: 'Dzień dobry.', words: [] }],
 			},
 		};
+		const fastParams = {
+			transcriptionMode: 'sync',
+			binaryPropertyName: 'data',
+			includeTimestamps: false,
+			options: {},
+		};
+		const fullResponse = (statusCode: number, body: unknown) => ({ statusCode, body, headers: {} });
 
 		it('should post to /audio/transcriptions/sync and return the transcript without waiting', async () => {
 			const ctx = createContext(
@@ -122,7 +129,7 @@ describe('API v2 requests', () => {
 					includeTimestamps: true,
 					options: { timestampLevel: 'word' },
 				},
-				syncResponse,
+				fullResponse(200, syncResponse),
 			);
 
 			const result = await audio.transcribe.execute.call(ctx, 0);
@@ -131,6 +138,8 @@ describe('API v2 requests', () => {
 			expect(options.method).toBe('POST');
 			expect(options.url).toBe('https://api.deapi.ai/api/v2/audio/transcriptions/sync');
 			expect((options.headers as IDataObject).Accept).toBe('application/json');
+			expect(options.returnFullResponse).toBe(true);
+			expect(options.ignoreHttpStatusErrors).toBe(true);
 			const body = multipartText(options);
 			expect(field(body, 'model')).toBe('FluidSpeechPro');
 			expect(body).toContain('name="source_file"; filename="clip.mp3"');
@@ -141,15 +150,22 @@ describe('API v2 requests', () => {
 			expect(result).toEqual([{ json: syncResponse.data, pairedItem: { item: 0 } }]);
 		});
 
-		it('should parse a string response', async () => {
+		it('should not check the file size or duration itself', async () => {
+			const ctx = createContext(fastParams, fullResponse(200, syncResponse));
+			ctx.helpers.getBinaryDataBuffer.mockResolvedValue(Buffer.alloc(20 * 1024 * 1024));
+
+			await audio.transcribe.execute.call(ctx, 0);
+
+			expect(ctx.helpers.httpRequestWithAuthentication).toHaveBeenCalledTimes(1);
+		});
+
+		it('should parse a string body', async () => {
 			const ctx = createContext(
-				{
-					transcriptionMode: 'sync',
-					binaryPropertyName: 'data',
-					includeTimestamps: false,
-					options: {},
-				},
-				JSON.stringify({ data: { transcription: 'Hi', duration: 1.2, language: 'en' } }),
+				fastParams,
+				fullResponse(
+					200,
+					JSON.stringify({ data: { transcription: 'Hi', duration: 1.2, language: 'en' } }),
+				),
 			);
 
 			const result = await audio.transcribe.execute.call(ctx, 0);
@@ -158,37 +174,51 @@ describe('API v2 requests', () => {
 			expect(result[0].json).toEqual({ transcription: 'Hi', duration: 1.2, language: 'en' });
 		});
 
-		it('should explain a 404 (no access to synchronous transcription)', async () => {
-			const ctx = createContext({
-				transcriptionMode: 'sync',
-				binaryPropertyName: 'data',
-				includeTimestamps: false,
-				options: {},
-			});
-			const notFound = Object.assign(new Error('The resource you are requesting could not be found'), {
-				httpCode: '404',
-			});
-			ctx.helpers.httpRequestWithAuthentication.mockRejectedValue(notFound);
+		it('should explain a 404 (no access to fast transcription)', async () => {
+			const ctx = createContext(fastParams, fullResponse(404, { message: 'Not Found' }));
 
 			await expect(audio.transcribe.execute.call(ctx, 0)).rejects.toThrow(
-				'Synchronous transcription is not available for this account. Use the Asynchronous mode.',
+				'Fast transcription is not available for this account. Use the Asynchronous mode.',
 			);
 		});
 
-		it('should pass other errors through (e.g. a clip longer than 60 s)', async () => {
-			const ctx = createContext({
-				transcriptionMode: 'sync',
-				binaryPropertyName: 'data',
-				includeTimestamps: false,
-				options: {},
-			});
-			const tooLong = new NodeApiError(node, { message: 'The audio is 66.0 s long' }, {
-				message: 'The audio is 66.0 s long',
-				httpCode: '422',
-			});
-			ctx.helpers.httpRequestWithAuthentication.mockRejectedValue(tooLong);
+		it('should pass the API message for a rejected file through, with the hint', async () => {
+			const apiMessage = 'The audio is too long for this endpoint.';
+			const ctx = createContext(
+				fastParams,
+				fullResponse(
+					422,
+					JSON.stringify({ message: apiMessage, errors: { source_file: [apiMessage] } }),
+				),
+			);
 
-			await expect(audio.transcribe.execute.call(ctx, 0)).rejects.toBe(tooLong);
+			const error = await audio.transcribe.execute.call(ctx, 0).catch((e: Error) => e);
+
+			expect(error).toBeInstanceOf(NodeOperationError);
+			expect((error as NodeOperationError).message).toBe(apiMessage);
+			expect((error as NodeOperationError).description).toBe(
+				'Use the Asynchronous mode (regular transcription) for longer audio.',
+			);
+		});
+
+		it('should explain a 422 on model (no access)', async () => {
+			const ctx = createContext(
+				fastParams,
+				fullResponse(422, { errors: { model: ['This model is not available on your plan.'] } }),
+			);
+
+			await expect(audio.transcribe.execute.call(ctx, 0)).rejects.toThrow(
+				'This model is not available on your plan.',
+			);
+		});
+
+		it('should raise other errors as NodeApiError', async () => {
+			const ctx = createContext(
+				fastParams,
+				fullResponse(422, { message: 'Not enough balance.', errors: { balance: ['Not enough balance.'] } }),
+			);
+
+			await expect(audio.transcribe.execute.call(ctx, 0)).rejects.toBeInstanceOf(NodeApiError);
 		});
 	});
 

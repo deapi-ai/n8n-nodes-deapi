@@ -39,7 +39,7 @@ put the execution to wait, resume on `job.completed` / `job.failed`.
 | Audio › Generate Speech | `POST /txt2audio` (JSON) | `POST /audio/speech` (JSON) | none |
 | Audio › Clone a Voice | `POST /txt2audio` (multipart, `ref_audio`) | `POST /audio/speech` (multipart) | none |
 | Audio › Transcribe (async) | `POST /audiofile2txt` (multipart, `audio`) | `POST /audio/transcriptions` (multipart) | `audio` → `source_file` |
-| Audio › Transcribe (sync, new) | – | `POST /audio/transcriptions/sync` (multipart) | `source_file`, `model` (`FluidSpeechPro`), `include_ts`, `ts_level`; transcript in the HTTP response, no webhook |
+| Audio › Transcribe (Fast mode, new) | – | `POST /audio/transcriptions/sync` (multipart) | `source_file`, `model` (`FluidSpeechPro`), `include_ts`, `ts_level`; transcript in the HTTP response, no webhook |
 | Audio › Generate Music (new) | – | `POST /audio/music` (JSON) | `caption`, `lyrics`, `duration`, `inference_steps` (8), `guidance_scale` (1), `seed`, `format` (`mp3`), `model`, optional `bpm`, `keyscale`, `timesignature`, `vocal_language` |
 | Prompt › Image Prompt Booster | `POST /prompt/image` (JSON) | `POST /prompts/enhancements` (multipart) | adds `type: images.generations` and `model_slug` |
 | Prompt › Video Prompt Booster | `POST /prompt/video` (multipart) | `POST /prompts/enhancements` (multipart) | adds `type: videos.generations` and `model_slug` |

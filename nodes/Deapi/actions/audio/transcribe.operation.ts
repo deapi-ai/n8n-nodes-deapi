@@ -1,7 +1,10 @@
 import {
+	IDataObject,
 	IExecuteFunctions,
 	INodeExecutionData,
 	INodeProperties,
+	JsonObject,
+	NodeApiError,
 	NodeOperationError,
 	updateDisplayOptions,
 } from 'n8n-workflow';
@@ -16,7 +19,6 @@ import { generateFormdataBody } from '../../helpers/formdata';
 import { SYNC_TRANSCRIPTION_MODEL, TRANSCRIPTION_MODEL } from '../../helpers/constants';
 import { waitForWebhook } from '../../helpers/wait';
 import { unwrapResponse } from '../../helpers/response';
-import { toNodeError } from '../../helpers/errors';
 
 const properties: INodeProperties[] = [
 	{
@@ -29,13 +31,13 @@ const properties: INodeProperties[] = [
 				name: 'Asynchronous',
 				value: 'async',
 				description:
-					'Submit a job and wait for the webhook. Any length. Needs an HTTPS n8n instance.',
+					'Regular transcription: submits a job and waits for the webhook. For audio of any length. Needs an HTTPS n8n instance.',
 			},
 			{
-				name: 'Synchronous (≤ 60s)',
+				name: 'Fast (Short Audio Clips)',
 				value: 'sync',
 				description:
-					'The transcript comes back in the same request. For short clips such as voice notes and commands. Limited availability: accounts without access get a 404 or a 422 on the model.',
+					'Fast transcription for short audio clips; use Asynchronous for longer audio. Current limits: docs.deapi.ai.',
 			},
 		],
 		default: 'async',
@@ -52,7 +54,7 @@ const properties: INodeProperties[] = [
 	},
 	{
 		displayName:
-			'Synchronous transcription takes clips up to 60 seconds and 16 MB, detects the language itself and returns the text right away. Use Asynchronous for longer audio.',
+			'Fast transcription returns the text in the same request and detects the language itself. It is for short audio clips (current limits: docs.deapi.ai); use Asynchronous for longer audio. Fast transcription is in limited availability; accounts without access get a 404 or a 422 on the model.',
 		name: 'syncNotice',
 		type: 'notice',
 		default: '',
@@ -99,7 +101,7 @@ const properties: INodeProperties[] = [
 				displayName: 'Wait Timeout',
 				name: 'waitTimeout',
 				type: 'number',
-				description: 'Maximum time to wait for completion in seconds (asynchronous mode only)',
+				description: 'Maximum time to wait for completion in seconds (Asynchronous mode only)',
 				default: 120,
 				typeOptions: {
 					minValue: 30,
@@ -179,6 +181,28 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	];
 }
 
+/** The hint added to every refusal of fast transcription: longer audio goes to the regular mode. */
+const USE_ASYNC_HINT = 'Use the Asynchronous mode (regular transcription) for longer audio.';
+
+function parseBody(body: unknown): IDataObject {
+	if (typeof body === 'string') {
+		try {
+			return JSON.parse(body) as IDataObject;
+		} catch {
+			return { message: body };
+		}
+	}
+	return (body ?? {}) as IDataObject;
+}
+
+/** First message of a Laravel-style `errors.<field>` entry. */
+function fieldError(body: IDataObject, field: string): string | undefined {
+	const errors = body.errors as IDataObject | undefined;
+	const entry = errors?.[field];
+	if (Array.isArray(entry)) return entry.length ? String(entry[0]) : undefined;
+	return typeof entry === 'string' ? entry : undefined;
+}
+
 async function transcribeSync(
 	this: IExecuteFunctions,
 	i: number,
@@ -206,36 +230,66 @@ async function transcribeSync(
 	const boundary = `----n8nFormBoundary${Date.now()}`;
 	const body = generateFormdataBody(boundary, request);
 
-	let response: unknown;
-	try {
-		response = await apiRequest.call(this, 'POST', '/audio/transcriptions/sync', {
-			headers: {
-				'Content-Type': `multipart/form-data; boundary=${boundary}`,
+	// Read the status ourselves, so that the API's own validation message reaches the user.
+	// The limits are the API's to state; this node does not hardcode them.
+	const response = (await apiRequest.call(this, 'POST', '/audio/transcriptions/sync', {
+		headers: {
+			'Content-Type': `multipart/form-data; boundary=${boundary}`,
+		},
+		option: {
+			body,
+			json: false,
+			returnFullResponse: true,
+			ignoreHttpStatusErrors: true,
+		},
+	})) as { statusCode?: number; body?: unknown };
+
+	const statusCode = response.statusCode ?? 200;
+	const responseBody = parseBody(response.body);
+
+	if (statusCode === 404) {
+		throw new NodeOperationError(
+			this.getNode(),
+			'Fast transcription is not available for this account. Use the Asynchronous mode.',
+			{
+				itemIndex: i,
+				description:
+					'Fast transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.',
 			},
-			option: {
-				body,
-				json: false,
-			},
-		});
-	} catch (error) {
-		if (String(error.httpCode) === '404') {
-			throw new NodeOperationError(
-				this.getNode(),
-				'Synchronous transcription is not available for this account. Use the Asynchronous mode.',
-				{
-					itemIndex: i,
-					description:
-						'Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.',
-				},
-			);
+		);
+	}
+
+	if (statusCode === 422) {
+		// Too long, too big, unreadable or unsupported file: pass the API's message through
+		const sourceFileError = fieldError(responseBody, 'source_file');
+		if (sourceFileError) {
+			throw new NodeOperationError(this.getNode(), sourceFileError, {
+				itemIndex: i,
+				description: USE_ASYNC_HINT,
+			});
 		}
-		throw toNodeError(this.getNode(), error);
+		const modelError = fieldError(responseBody, 'model');
+		if (modelError) {
+			throw new NodeOperationError(this.getNode(), modelError, {
+				itemIndex: i,
+				description:
+					'Fast transcription is in limited availability; accounts without access get a 404 or a 422 on `model`. Use the Asynchronous mode.',
+			});
+		}
+	}
+
+	if (statusCode >= 400) {
+		throw new NodeApiError(this.getNode(), responseBody as JsonObject, {
+			httpCode: String(statusCode),
+			message: (responseBody.message as string | undefined) ?? undefined,
+			itemIndex: i,
+		});
 	}
 
 	// { request_id, transcription, duration, language, price, ts_level?, segments? }
 	return [
 		{
-			json: unwrapResponse(response),
+			json: unwrapResponse(responseBody),
 			pairedItem: { item: i },
 		},
 	];

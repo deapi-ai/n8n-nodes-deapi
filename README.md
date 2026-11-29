@@ -54,7 +54,7 @@ To use this node, you need to configure the following credentials:
 | **Clone a Voice** | Clone a voice from a reference audio and generate speech | Qwen3 TTS VoiceClone |
 | **Generate Music** | Generate a music track from a description and optional lyrics | ACE-Step 1.5 XL Turbo, ACE-Step 1.5 Turbo |
 | **Generate a Speech** | Convert text to speech audio | Kokoro, Chatterbox, Qwen3 TTS Custom Voice, Qwen3 TTS Voice Design |
-| **Transcribe** | Transcribe an audio file to text, asynchronously (any length) or synchronously (clips up to 60 s) | Whisper Large V3 (CTranslate2), FluidSpeech Pro (synchronous) |
+| **Transcribe** | Transcribe an audio file to text: regular (Asynchronous, any length) or Fast for short audio clips | Whisper Large V3 (CTranslate2), FluidSpeech Pro (Fast) |
 
 ### Prompt
 
@@ -96,17 +96,19 @@ Text results come back as JSON fields, and the result file is attached as binary
 - Extract Text (OCR): `text`
 - Video Describe and Create Embeddings: `result` (the parsed JSON document)
 
-### Synchronous transcription
+### Fast transcription (short audio clips)
 
-Audio › Transcribe has a **Mode** parameter. **Synchronous (≤ 60s)** sends the clip and gets the transcript
-in the same request: no webhook, no waiting, and it works without HTTPS. Use it for short clips (voice notes,
-commands) when you need the text right away; the model detects the language itself. The clip must be at most
-60 seconds and 16 MB. For longer audio use **Asynchronous** (the default).
+Audio › Transcribe has a **Mode** parameter. **Fast (Short Audio Clips)** is fast transcription for short audio:
+it sends the clip and gets the transcript in the same request, with no webhook and no waiting, and it works
+without HTTPS. Use it for voice notes and commands when you need the text right away; the model detects the
+language itself. It currently takes clips up to 60 s and 16 MiB; the current limits are on
+[docs.deapi.ai](https://docs.deapi.ai). For longer audio use **Asynchronous** (regular transcription, the
+default). When a clip is too long, the node shows the API's message and points to the Asynchronous mode.
 
 The output contains `transcription`, `language`, `duration` (seconds), `price` (USD) and, with timestamps on,
 `ts_level` and `segments` (with `words` at word level).
 
-Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
+Fast transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
 
 The node uses the deAPI [API v2](https://docs.deapi.ai/api/v2/overview). See
 [`docs/api-v2-migration.md`](docs/api-v2-migration.md) for what changed from API v1.
@@ -114,7 +116,7 @@ The node uses the deAPI [API v2](https://docs.deapi.ai/api/v2/overview). See
 ## Compatibility
 
 - Tested with n8n version 2.3.4
-- Webhook-based operations require n8n to be accessible via HTTPS (synchronous transcription does not)
+- Webhook-based operations require n8n to be accessible via HTTPS (Fast transcription does not)
 
 ## Example Workflow
 

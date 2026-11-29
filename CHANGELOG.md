@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Added
-- Audio › Transcribe: **Mode** parameter with a new **Synchronous (≤ 60s)** option (`POST /api/v2/audio/transcriptions/sync`). The transcript comes back in the same request, without a webhook, so all input items are processed. For short clips up to 60 seconds and 16 MB. Synchronous transcription is in limited availability; accounts without access get a 404 or a 422 on `model`. The default stays Asynchronous.
+- Audio › Transcribe: **Mode** parameter with a new **Fast (Short Audio Clips)** option: fast transcription for short audio (`POST /api/v2/audio/transcriptions/sync`, currently up to 60 s, see [docs.deapi.ai](https://docs.deapi.ai)). The transcript comes back in the same request, without a webhook, so all input items are processed. When the API rejects a clip (for example too long), its message is shown with a hint to use the Asynchronous mode. Fast transcription is in limited availability; accounts without access get a 404 or a 422 on `model`. The default stays Asynchronous.
 - Image › Edit (`/images/edits`): FLUX.2 Klein 4B and Qwen-Image-Edit Plus.
 - Image › Extract Text (OCR) (`/images/ocr`): LightOnOCR-3 4B and Nanonets OCR S; the text is returned as `text`.
 - Audio › Generate Music (`/audio/music`): ACE-Step 1.5 XL Turbo and ACE-Step 1.5 Turbo, MP3.

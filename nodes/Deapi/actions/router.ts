@@ -63,7 +63,7 @@ export async function router(this: IExecuteFunctions) {
 		'audio:transcribe',
 		'text:embed',
 	]);
-	// Synchronous transcription returns the transcript in the same request, so it does not wait
+	// Fast (synchronous) transcription returns the transcript in the same request, so it does not wait
 	const isSyncTranscription =
 		resource === 'audio' &&
 		operation === 'transcribe' &&
