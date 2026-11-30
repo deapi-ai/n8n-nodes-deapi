@@ -65,7 +65,7 @@ export class DeapiChatModel implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'deAPI Chat Model',
 		name: 'deapiChatModel',
-		icon: 'file:deapi.svg',
+		icon: { light: 'file:deapi.svg', dark: 'file:deapi.svg' },
 		group: ['transform'],
 		version: [1],
 		subtitle: '={{ $parameter["model"] }}',
