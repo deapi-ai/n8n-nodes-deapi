@@ -7,6 +7,7 @@ import * as video from './video';
 import * as audio from './audio';
 import * as prompt from './prompt';
 import * as text from './text';
+import * as web from './web';
 
 export async function router(this: IExecuteFunctions) {
 	const returnData: INodeExecutionData[] = [];
@@ -36,6 +37,9 @@ export async function router(this: IExecuteFunctions) {
 			break;
 		case 'text':
 			execute = text[deApiTypeData.operation].execute;
+			break;
+		case 'web':
+			execute = web[deApiTypeData.operation].execute;
 			break;
 		default:
 			throw new NodeOperationError(

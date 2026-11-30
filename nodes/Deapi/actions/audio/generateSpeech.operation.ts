@@ -1,35 +1,47 @@
-import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
+import type {
+	IExecuteFunctions,
+	INodeExecutionData,
+	INodeProperties,
+	INodePropertyOptions,
+} from 'n8n-workflow';
 import { updateDisplayOptions } from 'n8n-workflow';
 
 import type { TextToSpeechRequest } from '../../helpers/interfaces';
 import { apiRequest } from '../../transport';
+import { cardNumber, cardString, findModelCard } from '../../helpers/models';
+
+/** Built-in model list: shown when the catalogue (GET /models) cannot be read. */
+export const MODEL_OPTIONS: INodePropertyOptions[] = [
+	{
+		name: 'Chatterbox',
+		value: 'Chatterbox',
+	},
+	{
+		name: 'Kokoro',
+		value: 'Kokoro',
+	},
+	{
+		name: 'Qwen3 TTS Custom Voice',
+		value: 'Qwen3_TTS_12Hz_1_7B_CustomVoice',
+	},
+	{
+		name: 'Qwen3 TTS Voice Design',
+		value: 'Qwen3_TTS_12Hz_1_7B_VoiceDesign',
+	},
+];
 
 const properties: INodeProperties[] = [
 	{
-		displayName: 'Model',
+		displayName: 'Model Name or ID',
 		name: 'model',
 		type: 'options',
-		description: 'The model to use for speech generation',
+		description:
+			'The model to use for speech generation. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		typeOptions: {
+			loadOptionsMethod: 'getSpeechModels',
+		},
 		default: 'Kokoro',
 		required: true,
-		options: [
-			{
-				name: 'Chatterbox',
-				value: 'Chatterbox',
-			},
-			{
-				name: 'Kokoro',
-				value: 'Kokoro',
-			},
-			{
-				name: 'Qwen3 TTS Custom Voice',
-				value: 'Qwen3_TTS_12Hz_1_7B_CustomVoice',
-			},
-			{
-				name: 'Qwen3 TTS Voice Design',
-				value: 'Qwen3_TTS_12Hz_1_7B_VoiceDesign',
-			},
-		],
 	},
 	{
 		displayName: 'Text Input',
@@ -442,47 +454,63 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	let mode: string;
 	let voice: string | undefined;
 	let instruct: string | undefined;
+	let speed = 1;
+	let format = (options.format as string | undefined) ?? 'mp3';
+	let sampleRate = 24000;
 
-	switch (model) {
-		case 'Qwen3_TTS_12Hz_1_7B_VoiceDesign':
-			lang = this.getNodeParameter('qwen3Lang', i) as string;
-			mode = 'voice_design';
-			instruct = this.getNodeParameter('instruct', i) as string;
-			break;
-		case 'Chatterbox':
-			lang = this.getNodeParameter('chatterboxLang', i) as string;
-			mode = 'custom_voice';
-			voice = 'default';
-			break;
-		case 'Kokoro': {
-			lang = this.getNodeParameter('kokoroLang', i) as string;
-			mode = 'custom_voice';
-			const kokoroVoiceMap: Record<string, string> = {
-				'en-us': 'kokoroVoiceEnUs',
-				'en-gb': 'kokoroVoiceEnGb',
-				es: 'kokoroVoiceEs',
-				'fr-fr': 'kokoroVoiceFrFr',
-				hi: 'kokoroVoiceHi',
-				it: 'kokoroVoiceIt',
-				'pt-br': 'kokoroVoicePtBr',
-			};
-			voice = this.getNodeParameter(kokoroVoiceMap[lang], i) as string;
-			break;
-		}
-		default: {
-			// Qwen3_TTS_12Hz_1_7B_CustomVoice
-			lang = this.getNodeParameter('qwen3Lang', i) as string;
-			mode = 'custom_voice';
-			const voiceParam = lang === 'Chinese' ? 'qwen3VoiceChinese' : 'qwen3Voice';
-			voice = this.getNodeParameter(voiceParam, i) as string;
-			break;
+	const isKnownModel = MODEL_OPTIONS.some((option) => option.value === model);
+	if (!isKnownModel) {
+		// A model the node has no built-in settings for (new in the catalogue): use the model's defaults
+		const card = await findModelCard(this, ['txt2audio'], model);
+		lang = cardString(card, 'lang') ?? 'en';
+		mode = 'custom_voice';
+		voice = cardString(card, 'voice') ?? 'default';
+		speed = cardNumber(card, 'defaults', 'speed') ?? 1;
+		format = (options.format as string | undefined) ?? cardString(card, 'format') ?? 'mp3';
+		sampleRate = cardNumber(card, 'defaults', 'sample_rate') ?? sampleRate;
+	} else {
+		switch (model) {
+			case 'Qwen3_TTS_12Hz_1_7B_VoiceDesign':
+				lang = this.getNodeParameter('qwen3Lang', i) as string;
+				mode = 'voice_design';
+				instruct = this.getNodeParameter('instruct', i) as string;
+				break;
+			case 'Chatterbox':
+				lang = this.getNodeParameter('chatterboxLang', i) as string;
+				mode = 'custom_voice';
+				voice = 'default';
+				break;
+			case 'Kokoro': {
+				lang = this.getNodeParameter('kokoroLang', i) as string;
+				mode = 'custom_voice';
+				const kokoroVoiceMap: Record<string, string> = {
+					'en-us': 'kokoroVoiceEnUs',
+					'en-gb': 'kokoroVoiceEnGb',
+					es: 'kokoroVoiceEs',
+					'fr-fr': 'kokoroVoiceFrFr',
+					hi: 'kokoroVoiceHi',
+					it: 'kokoroVoiceIt',
+					'pt-br': 'kokoroVoicePtBr',
+				};
+				voice = this.getNodeParameter(kokoroVoiceMap[lang], i) as string;
+				break;
+			}
+			default: {
+				// Qwen3_TTS_12Hz_1_7B_CustomVoice
+				lang = this.getNodeParameter('qwen3Lang', i) as string;
+				mode = 'custom_voice';
+				const voiceParam = lang === 'Chinese' ? 'qwen3VoiceChinese' : 'qwen3Voice';
+				voice = this.getNodeParameter(voiceParam, i) as string;
+				break;
+			}
 		}
 	}
 
-	// Speed: only configurable for Kokoro, default 1 for others
-	const speed = model === 'Kokoro' ? ((options.speed as number | undefined) ?? 1) : 1;
+	// Speed: only configurable for Kokoro, default 1 for the other built-in models
+	if (model === 'Kokoro') {
+		speed = (options.speed as number | undefined) ?? 1;
+	}
 
-	const format = (options.format as string | undefined) ?? 'mp3';
 	const waitTimeout = (options.waitTimeout as number | undefined) ?? 120;
 
 	// Calculate wait time (convert seconds to milliseconds)
@@ -503,7 +531,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		lang,
 		speed,
 		format,
-		sample_rate: 24000,
+		sample_rate: sampleRate,
 		webhook_url: webhookUrl,
 	};
 

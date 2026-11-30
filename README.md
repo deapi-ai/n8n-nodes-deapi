@@ -31,7 +31,7 @@ To use this node, you need to configure the following credentials:
 | Operation | Description | Models |
 |-----------|-------------|--------|
 | **Edit** | Change an image as described by a text prompt | FLUX.2 Klein 4B, Qwen-Image-Edit Plus |
-| **Extract Text (OCR)** | Read the text in an image | LightOnOCR-3 4B |
+| **Extract Text (OCR)** | Read the text in an image | LightOnOCR-3 4B (and other OCR models in your catalogue) |
 | **Generate** | Generate an image from a text prompt | FLUX.1 Schnell, FLUX.2 Klein 4B, Z-Image Turbo |
 | **Remove Background** | Remove the background from an image | Ben2 |
 | **Upscale** | Increase image resolution by 4x | RealESRGAN x4 |
@@ -51,7 +51,7 @@ To use this node, you need to configure the following credentials:
 | Operation | Description | Models |
 |-----------|-------------|--------|
 | **Clone a Voice** | Clone a voice from a reference audio and generate speech | Qwen3 TTS VoiceClone |
-| **Generate Music** | Generate a music track from a description and optional lyrics | ACE-Step 1.5 XL Turbo |
+| **Generate Music** | Generate a music track from a description and optional lyrics | ACE-Step 1.5 XL Turbo (and other music models in your catalogue) |
 | **Generate a Speech** | Convert text to speech audio | Kokoro, Chatterbox, Qwen3 TTS Custom Voice, Qwen3 TTS Voice Design |
 | **Transcribe** | Transcribe an audio file to text: regular (Asynchronous, any length) or Fast for short audio clips | Whisper Large V3 (CTranslate2), FluidSpeech Pro (Fast) |
 
@@ -67,6 +67,29 @@ To use this node, you need to configure the following credentials:
 | Operation | Description | Models |
 |-----------|-------------|--------|
 | **Create Embeddings** | Turn text (or an array of texts) into embedding vectors | BGE M3 |
+
+### Web
+
+| Operation | Description |
+|-----------|-------------|
+| **Search** | Search the live web; optionally get each result's clean text, the most relevant excerpts and an AI-written summary. Filters: domains, publication dates, country preference |
+| **Get Contents** | Read known pages (one or more URLs) as clean text, excerpts or a summary |
+
+Web operations answer right away (no webhook, no waiting). By default every result becomes its own item; every
+item carries `request_id` and `call_cost`, the USD charged for the whole call. Get Contents keeps each page's
+`status`: pages that could not be read (`not_found`, `timeout`, `blocked`, `unknown` with an optional `reason`, …)
+stay in the output and are not charged. Prices: [deAPI pricing](https://docs.deapi.ai/pricing).
+
+Web search is in limited availability; accounts without access get a 404.
+
+### Model lists
+
+The model dropdowns (image generation and editing, OCR, video generation, speech, music, embeddings) are loaded
+from your account's model catalogue (`GET /api/v2/models`), so new models show up without a node update. When
+the catalogue cannot be read, the node shows its built-in list. For a model the node has no built-in settings
+for, it uses the model's own defaults from the catalogue (size, steps, frames, voice). The prompt boosters keep a
+fixed list of models that have a prompt guide, and Fast transcription uses its own model, which the catalogue
+does not list.
 
 ## Chat Model
 

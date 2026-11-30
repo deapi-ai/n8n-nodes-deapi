@@ -2,12 +2,21 @@ import {
 	IExecuteFunctions,
 	INodeExecutionData,
 	INodeProperties,
+	INodePropertyOptions,
 	updateDisplayOptions,
 } from 'n8n-workflow';
 
 import { apiMultipartRequest } from '../../transport';
 import { getBinaryDataFile } from '../../helpers/binary-data';
 import { waitForWebhook } from '../../helpers/wait';
+
+/** Built-in model list: shown when the catalogue (GET /models) cannot be read. */
+export const MODEL_OPTIONS: INodePropertyOptions[] = [
+	{
+		name: 'LightOnOCR-3 4B',
+		value: 'LightOnOcr_3_4B_Q8',
+	},
+];
 
 const properties: INodeProperties[] = [
 	{
@@ -21,15 +30,14 @@ const properties: INodeProperties[] = [
 			'The name of the binary field containing the image. Supported formats: JPG, JPEG, PNG, GIF, BMP, WebP. Max 10 MB.',
 	},
 	{
-		displayName: 'Model',
+		displayName: 'Model Name or ID',
 		name: 'model',
 		type: 'options',
-		options: [
-			{
-				name: 'LightOnOCR-3 4B',
-				value: 'LightOnOcr_3_4B_Q8',
-			},
-		],
+		description:
+			'The model to use for text extraction. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		typeOptions: {
+			loadOptionsMethod: 'getOcrModels',
+		},
 		default: 'LightOnOcr_3_4B_Q8',
 	},
 	{

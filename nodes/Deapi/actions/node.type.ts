@@ -6,6 +6,7 @@ type NodeMap = {
 	audio: 'cloneVoice' | 'generateMusic' | 'generateSpeech' | 'transcribe';
 	prompt: 'boostImage' | 'boostVideo';
 	text: 'embed';
+	web: 'getContents' | 'search';
 };
 
 export type DeApiType = AllEntities<NodeMap>;

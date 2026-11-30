@@ -450,6 +450,91 @@ describe('API v2 requests', () => {
 			await image.generate.execute.call(ctx, 0);
 
 			expect(lastRequest(ctx).url).toBe('https://api.deapi.ai/api/v2/images/generations');
+			// A built-in model needs no catalogue call
+			expect(ctx.helpers.httpRequestWithAuthentication).toHaveBeenCalledTimes(1);
+		});
+
+		it('should use the catalogue defaults for a model without built-in settings', async () => {
+			const ctx = createContext({
+				prompt: 'a lake',
+				model: 'NewImageModel',
+				ratio: 'square',
+				options: {},
+			});
+			ctx.helpers.httpRequestWithAuthentication
+				.mockResolvedValueOnce({
+					data: [
+						{
+							slug: 'NewImageModel',
+							info: { defaults: { width: 1024, height: 768, steps: 6 } },
+						},
+					],
+					meta: { current_page: 1, last_page: 1 },
+				})
+				.mockResolvedValueOnce({ data: { request_id: 'r1' } });
+
+			await image.generate.execute.call(ctx, 0);
+
+			const [catalogueCall, generateCall] = ctx.helpers.httpRequestWithAuthentication.mock.calls;
+			expect((catalogueCall[1] as IHttpRequestOptions).qs).toMatchObject({
+				'filter[inference_types]': 'txt2img',
+			});
+			const body = (generateCall[1] as IHttpRequestOptions).body as IDataObject;
+			expect(body).toMatchObject({ model: 'NewImageModel', width: 1024, height: 768, steps: 6 });
+		});
+
+		it('should use a fixed step count from the catalogue for a new music model', async () => {
+			const ctx = createContext({
+				caption: 'calm piano',
+				lyrics: '[Instrumental]',
+				duration: 20,
+				model: 'NewMusicModel',
+				options: {},
+			});
+			ctx.helpers.httpRequestWithAuthentication
+				.mockResolvedValueOnce({
+					data: [
+						{
+							slug: 'NewMusicModel',
+							info: { limits: { min_steps: 32, max_steps: 32, min_guidance: 3, max_guidance: 3 } },
+						},
+					],
+					meta: { last_page: 1 },
+				})
+				.mockResolvedValueOnce({ data: { request_id: 'r1' } });
+
+			await audio.generateMusic.execute.call(ctx, 0);
+
+			const body = lastRequest(ctx).body as IDataObject;
+			expect(body).toMatchObject({ model: 'NewMusicModel', inference_steps: 32, guidance_scale: 3 });
+		});
+
+		it('should use the catalogue defaults for a new speech model', async () => {
+			const ctx = createContext({ model: 'NewTts', text: 'Hello there', options: {} });
+			ctx.helpers.httpRequestWithAuthentication
+				.mockResolvedValueOnce({
+					data: [
+						{
+							slug: 'NewTts',
+							info: {
+								defaults: { lang: 'en', voice: 'Aria', speed: 1, format: 'mp3', sample_rate: 44100 },
+							},
+						},
+					],
+					meta: { last_page: 1 },
+				})
+				.mockResolvedValueOnce({ data: { request_id: 'r1' } });
+
+			await audio.generateSpeech.execute.call(ctx, 0);
+
+			expect(lastRequest(ctx).body).toMatchObject({
+				model: 'NewTts',
+				mode: 'custom_voice',
+				lang: 'en',
+				voice: 'Aria',
+				format: 'mp3',
+				sample_rate: 44100,
+			});
 		});
 
 		it.each([
@@ -583,7 +668,9 @@ describe('LTX video models', () => {
 				const models = properties.filter((property) => property.name === 'model');
 				expect(models).toHaveLength(2);
 				for (const model of models) {
-					const values = (model.options as INodePropertyOptions[]).map((option) => option.value);
+					// A dropdown loaded from the catalogue falls back to the built-in list
+					const list = (model.options ?? video.generate.MODEL_OPTIONS) as INodePropertyOptions[];
+					const values = list.map((option) => option.value);
 					expect(values[0]).toBe(LTX_2_5);
 					expect(values).toContain(LTX_2_3);
 				}

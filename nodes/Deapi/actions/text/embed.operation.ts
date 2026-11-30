@@ -2,12 +2,21 @@ import {
 	IExecuteFunctions,
 	INodeExecutionData,
 	INodeProperties,
+	INodePropertyOptions,
 	NodeOperationError,
 	updateDisplayOptions,
 } from 'n8n-workflow';
 
 import { apiRequest } from '../../transport';
 import { waitForWebhook } from '../../helpers/wait';
+
+/** Built-in model list: shown when the catalogue (GET /models) cannot be read. */
+export const MODEL_OPTIONS: INodePropertyOptions[] = [
+	{
+		name: 'BGE M3',
+		value: 'Bge_M3_FP16',
+	},
+];
 
 const properties: INodeProperties[] = [
 	{
@@ -24,15 +33,14 @@ const properties: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Model',
+		displayName: 'Model Name or ID',
 		name: 'model',
 		type: 'options',
-		options: [
-			{
-				name: 'BGE M3',
-				value: 'Bge_M3_FP16',
-			},
-		],
+		description:
+			'The embedding model to use. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		typeOptions: {
+			loadOptionsMethod: 'getEmbeddingModels',
+		},
 		default: 'Bge_M3_FP16',
 	},
 	{
