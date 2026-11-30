@@ -10,6 +10,7 @@ import { NodeConnectionTypes } from 'n8n-workflow';
 
 import { verifyWebhookSignature } from './helpers/webhook-verification';
 import { downloadAndPrepareBinaryData } from './helpers/binary-data';
+import { assertWebhookSecret } from './helpers/credentials';
 
 export class DeapiTrigger implements INodeType {
 	description: INodeTypeDescription = {
@@ -91,6 +92,9 @@ export class DeapiTrigger implements INodeType {
 			},
 
 			async create(this: IHookFunctions): Promise<boolean> {
+				// The trigger verifies every event with the Webhook Secret, so it cannot run without it
+				await assertWebhookSecret(this);
+
 				// Get the webhook URL that n8n generates for this workflow
 				const webhookUrl = this.getNodeWebhookUrl('default');
 

@@ -31,10 +31,9 @@ export class DeApi implements ICredentialType {
 			name: 'webhookSecret',
 			type: 'string',
 			typeOptions: { password: true },
-			required: true,
 			default: '',
 			description:
-				'Secret to verify signature from deAPI webhooks. <a href="https://app.deapi.ai/settings/webhooks" target="_blank">Get your webhook secret</a>',
+				'Secret to verify signature from deAPI webhooks. Needed by operations that wait for a webhook and by the deAPI Trigger; not by the chat model. <a href="https://app.deapi.ai/settings/webhooks" target="_blank">Get your webhook secret</a>',
 		},
 	];
 

@@ -1,6 +1,7 @@
 import { IExecuteFunctions, INodeExecutionData, NodeOperationError } from 'n8n-workflow';
 
 import type { DeApiType } from './node.type';
+import { assertWebhookSecret } from '../helpers/credentials';
 import * as image from './image';
 import * as video from './video';
 import * as audio from './audio';
@@ -69,6 +70,11 @@ export async function router(this: IExecuteFunctions) {
 		this.getNodeParameter('transcriptionMode', 0, 'async') === 'sync';
 	const isWaiting = waitingOperations.has(`${resource}:${operation}`) && !isSyncTranscription;
 	const itemCount = isWaiting ? 1 : items.length;
+
+	// Waiting operations verify the deAPI callback with the credential's Webhook Secret
+	if (isWaiting) {
+		await assertWebhookSecret(this);
+	}
 
 	for (let i = 0; i < itemCount; i++) {
 		try {
