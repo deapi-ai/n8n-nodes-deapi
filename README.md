@@ -41,8 +41,8 @@ To use this node, you need to configure the following credentials:
 | Operation | Description | Models |
 |-----------|-------------|--------|
 | **Describe** | List what happens on screen, with timestamps (URL or file; reads the picture, not the audio) | Marlin 2B |
-| **Generate** | Generate a video from text or image(s) | LTX-Video 0.9.8, LTX-2.3 22B |
-| **Generate From Audio** | Generate a video conditioned on an audio file and text prompt | LTX-2.3 22B |
+| **Generate** | Generate a video from text or image(s) | LTX-2.5 22B (default), LTX-Video 0.9.8, LTX-2.3 22B |
+| **Generate From Audio** | Generate a video conditioned on an audio file and text prompt | LTX-2.5 22B (default), LTX-2.3 22B |
 | **Transcribe** | Transcribe video to text (YouTube, X, Twitch, Kick, TikTok, Instagram URLs or file upload) | Whisper Large V3 (CTranslate2) |
 | **Upscale** | Upscale video resolution using AI super-resolution | RealESRGAN Video, FlashVSR Tiny |
 

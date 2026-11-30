@@ -11,6 +11,7 @@
 - Text › Create Embeddings (`/embeddings`): BGE M3, one text or an array; returned as `result`.
 
 ### Changed
+- LTX-2.5 is now the default video model; LTX-2.3 stays available. Video › Generate lists LTX-2.5 22B first, with its own resolution presets. Video › Generate From Audio gets a **Model** parameter (LTX-2.5 22B or LTX-2.3 22B) instead of always using LTX-2.3. The new defaults apply to nodes added from now on (node version 1.1); workflows saved before keep running on LTX-2.3.
 - The node now calls the deAPI API v2 (`https://api.deapi.ai/api/v2`) instead of the retired API v1. Operation names and parameters stay the same, except where noted below. See `docs/api-v2-migration.md`.
 - Transcription uses `WhisperLargeV3Ct2`; the old `WhisperLargeV3` model is retired and was rejected by the API.
 - Transcription results now include `transcription` (plain text) and, when available, `language` and `segments` in the output JSON. The transcript file is still attached as binary data.

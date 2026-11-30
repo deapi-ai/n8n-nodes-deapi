@@ -40,7 +40,9 @@ export class Deapi implements INodeType {
 		name: 'deapi',
 		icon: 'file:deapi.svg',
 		group: ['transform'],
-		version: 1,
+		// 1.1: Video › Generate and Generate From Audio default to LTX-2.5 (version 1 keeps LTX-2.3)
+		version: [1, 1.1],
+		defaultVersion: 1.1,
 		subtitle: '={{ $parameter["resource"] + ": " + $parameter["operation"] }}',
 		description:
 			'Generate and edit images, videos, speech and music, transcribe audio and video, read text from images, create embeddings and boost prompts using deAPI AI models',

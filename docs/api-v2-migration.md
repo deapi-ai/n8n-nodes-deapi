@@ -56,6 +56,11 @@ and adds `transcription` (plain text) and, when present, `language` and `segment
 `Ltx2_19B_Dist_FP8` (LTX-2 19B) is no longer offered. It is removed from the model list; saved workflows that still
 select it are sent as `Ltx2_3_22B_Dist_INT8` (LTX-2.3 22B), which takes the same sizes and frame counts.
 
+`Ltx2_5_22B_Dist_INT8` (LTX-2.5 22B) is the default video model of Video › Generate and Video › Generate From Audio
+from node version 1.1; LTX-2.3 stays available. Like LTX-2.3 it runs at 24 fps and takes no steps or guidance; it has
+its own resolution presets. n8n does not save parameters left at their default, so nodes of version 1 keep LTX-2.3 as
+the default and saved workflows do not switch model.
+
 ### Text results on `job.completed`
 
 The webhook carries only `result_url`. For operations that produce text (transcription, OCR, video description,

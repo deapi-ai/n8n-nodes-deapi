@@ -5,8 +5,12 @@ import type {
 	IExecuteFunctions,
 	IHttpRequestOptions,
 	INode,
+	INodeProperties,
+	INodePropertyOptions,
 } from 'n8n-workflow';
-import { NodeApiError, NodeOperationError } from 'n8n-workflow';
+import { NodeApiError, NodeHelpers, NodeOperationError } from 'n8n-workflow';
+
+import { Deapi } from '../Deapi.node';
 
 import * as audio from './audio';
 import * as image from './image';
@@ -449,6 +453,7 @@ describe('API v2 requests', () => {
 		});
 
 		it.each([
+			['Ltx2_5_22B_Dist_INT8', undefined, 24],
 			['Ltx2_3_22B_Dist_INT8', undefined, 24],
 			['Ltxv_13B_0_9_8_Distilled_FP8', 1, 30],
 		])('should send no guidance (and steps only where taken) for %s', async (model, steps, fps) => {
@@ -515,6 +520,195 @@ describe('API v2 requests', () => {
 
 			expect(values).toContain('Ltx2_3_22B_Dist_INT8');
 			expect(values).not.toContain('Ltx2_19B_Dist_FP8');
+		});
+	});
+});
+
+const LTX_2_5 = 'Ltx2_5_22B_Dist_INT8';
+const LTX_2_3 = 'Ltx2_3_22B_Dist_INT8';
+
+function nodeOf(typeVersion: number, parameters: INode['parameters'] = {}): INode {
+	return { ...node, typeVersion, parameters };
+}
+
+/** createContext for a node of the given version. */
+function contextOf(params: Record<string, unknown>, typeVersion = 1.1) {
+	const ctx = createContext(params);
+	ctx.getNode.mockReturnValue(nodeOf(typeVersion));
+	return ctx;
+}
+
+/** The node's parameters as n8n resolves them (defaults filled in) for a node version. */
+function resolvedParameters(typeVersion: number, operation: string) {
+	const description = new Deapi().description;
+	const parameters = { resource: 'video', operation };
+	return NodeHelpers.getNodeParameters(
+		description.properties,
+		parameters,
+		true,
+		false,
+		nodeOf(typeVersion, parameters),
+		description,
+	) as IDataObject;
+}
+
+/** Size presets an operation offers for a model. */
+function presetsFor(properties: INodeProperties[], model: string): string[] {
+	const options = properties.find((property) => property.name === 'options');
+	return ((options?.options ?? []) as INodeProperties[])
+		.filter((option) => option.displayOptions?.show?.['/model']?.includes(model))
+		.filter((option) => option.displayName === 'Resolution')
+		.flatMap((option) => (option.options as INodePropertyOptions[]).map((o) => String(o.value)));
+}
+
+describe('LTX video models', () => {
+	describe('default model per node version', () => {
+		it.each([
+			['generate', 1, LTX_2_3],
+			['generate', 1.1, LTX_2_5],
+			['generateFromAudio', 1, LTX_2_3],
+			['generateFromAudio', 1.1, LTX_2_5],
+		])('%s, node version %s defaults to %s', (operation, typeVersion, model) => {
+			expect(resolvedParameters(typeVersion, operation).model).toBe(model);
+		});
+
+		it('new nodes are created at version 1.1', () => {
+			const description = new Deapi().description;
+			expect(description.version).toEqual([1, 1.1]);
+			expect(description.defaultVersion).toBe(1.1);
+		});
+
+		it('lists LTX-2.5 first and keeps LTX-2.3 in both operations', () => {
+			for (const properties of [video.generate.description, video.generateFromAudio.description]) {
+				const models = properties.filter((property) => property.name === 'model');
+				expect(models).toHaveLength(2);
+				for (const model of models) {
+					const values = (model.options as INodePropertyOptions[]).map((option) => option.value);
+					expect(values[0]).toBe(LTX_2_5);
+					expect(values).toContain(LTX_2_3);
+				}
+			}
+		});
+	});
+
+	describe('LTX-2.5 size presets', () => {
+		// Limits from the model catalogue card of LTX-2.5 (GET /api/v2/models)
+		const minSide = 512;
+		const maxSide = 1344;
+		const maxPixels = 1_032_192;
+		const maxRatio = 2;
+		const multiple = 64;
+
+		it.each([
+			['generate', video.generate.description],
+			['generateFromAudio', video.generateFromAudio.description],
+		])('%s offers only sizes the model accepts', (_name, properties) => {
+			const presets = presetsFor(properties, LTX_2_5);
+			expect(presets.length).toBeGreaterThan(0);
+			for (const preset of presets) {
+				const [width, height] = preset.split('x').map(Number);
+				expect(width % multiple).toBe(0);
+				expect(height % multiple).toBe(0);
+				for (const side of [width, height]) {
+					expect(side).toBeGreaterThanOrEqual(minSide);
+					expect(side).toBeLessThanOrEqual(maxSide);
+				}
+				expect(width * height).toBeLessThanOrEqual(maxPixels);
+				expect(Math.max(width, height) / Math.min(width, height)).toBeLessThanOrEqual(maxRatio);
+			}
+		});
+	});
+
+	describe('Video › Generate', () => {
+		it.each([
+			['square', 768, 768],
+			['landscape', 1024, 576],
+			['portrait', 576, 1024],
+		])('sends LTX-2.5 at 24 fps without steps or guidance (%s %sx%s)', async (ratio, width, height) => {
+			const ctx = contextOf({ source: 'text', prompt: 'a lake', model: LTX_2_5, ratio, options: {} });
+
+			await video.generate.execute.call(ctx, 0);
+
+			const body = lastRequest(ctx).body as IDataObject;
+			expect(body.model).toBe(LTX_2_5);
+			expect(body.fps).toBe(24);
+			expect(body.width).toBe(width);
+			expect(body.height).toBe(height);
+			expect(body.frames).toBe(120);
+			expect(body.steps).toBeUndefined();
+			expect(body.guidance).toBeUndefined();
+		});
+
+		it('uses the chosen LTX-2.5 preset and frame count', async () => {
+			const ctx = contextOf({
+				source: 'text',
+				prompt: 'a lake',
+				model: LTX_2_5,
+				ratio: 'landscape',
+				options: { Ltx25LandscapeSize: '1344x768', Ltx2Frames: 241 },
+			});
+
+			await video.generate.execute.call(ctx, 0);
+
+			const body = lastRequest(ctx).body as IDataObject;
+			expect([body.width, body.height, body.frames]).toEqual([1344, 768, 241]);
+		});
+
+		it('keeps a saved LTX-2.3 selection and its preset unchanged', async () => {
+			const ctx = contextOf({
+				source: 'text',
+				prompt: 'a lake',
+				model: LTX_2_3,
+				ratio: 'portrait',
+				options: { Ltx2PortraitSize: '819x1024' },
+			});
+
+			await video.generate.execute.call(ctx, 0);
+
+			const body = lastRequest(ctx).body as IDataObject;
+			expect([body.model, body.width, body.height, body.fps]).toEqual([LTX_2_3, 819, 1024, 24]);
+		});
+	});
+
+	describe('Video › Generate From Audio', () => {
+		const base = { prompt: 'a talk', audioBinaryProperty: 'data', ratio: 'square' };
+
+		it('sends the chosen model', async () => {
+			const ctx = contextOf({ ...base, model: LTX_2_3, options: {} });
+
+			await video.generateFromAudio.execute.call(ctx, 0);
+
+			const options = lastRequest(ctx);
+			expect(options.url).toBe('https://api.deapi.ai/api/v2/videos/audio-syncs');
+			expect(field(multipartText(options), 'model')).toBe(LTX_2_3);
+		});
+
+		it.each([
+			[1, LTX_2_3],
+			[1.1, LTX_2_5],
+		])('falls back to the default of node version %s (%s)', async (typeVersion, model) => {
+			const ctx = contextOf({ ...base, options: {} }, typeVersion);
+
+			await video.generateFromAudio.execute.call(ctx, 0);
+
+			const body = multipartText(lastRequest(ctx));
+			expect(field(body, 'model')).toBe(model);
+			expect(field(body, 'fps')).toBe('24');
+			expect([field(body, 'width'), field(body, 'height')]).toEqual(['768', '768']);
+		});
+
+		it('reads the size presets of the chosen model', async () => {
+			const options = { ltx25SquareSize: '960x960', squareSize: '1024x1024' };
+
+			const ctx25 = contextOf({ ...base, model: LTX_2_5, options });
+			await video.generateFromAudio.execute.call(ctx25, 0);
+			const body25 = multipartText(lastRequest(ctx25));
+			expect([field(body25, 'width'), field(body25, 'height')]).toEqual(['960', '960']);
+
+			const ctx23 = contextOf({ ...base, model: LTX_2_3, options });
+			await video.generateFromAudio.execute.call(ctx23, 0);
+			const body23 = multipartText(lastRequest(ctx23));
+			expect([field(body23, 'width'), field(body23, 'height')]).toEqual(['1024', '1024']);
 		});
 	});
 });

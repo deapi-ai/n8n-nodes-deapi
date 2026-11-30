@@ -2,6 +2,7 @@ import {
 	IExecuteFunctions,
 	INodeExecutionData,
 	INodeProperties,
+	INodePropertyOptions,
 	NodeOperationError,
 	updateDisplayOptions,
 } from 'n8n-workflow';
@@ -10,6 +11,21 @@ import type { TextToVideoRequest, ImageToVideoRequest } from '../../helpers/inte
 import { apiRequest } from '../../transport';
 import { getBinaryDataFile } from '../../helpers/binary-data';
 import { generateFormdataBody } from '../../helpers/formdata';
+
+export const MODEL_OPTIONS: INodePropertyOptions[] = [
+	{
+		name: 'LTX-2.5 22B Distilled INT8',
+		value: 'Ltx2_5_22B_Dist_INT8',
+	},
+	{
+		name: 'LTX-Video-0.9.8 13B',
+		value: 'Ltxv_13B_0_9_8_Distilled_FP8',
+	},
+	{
+		name: 'LTX-2.3 22B Distilled INT8',
+		value: 'Ltx2_3_22B_Dist_INT8',
+	},
+];
 
 const properties: INodeProperties[] = [
 	{
@@ -58,6 +74,8 @@ const properties: INodeProperties[] = [
 			},
 		},
 	},
+	// n8n does not save parameters left at their default, so node version 1 keeps LTX-2.3 as the default:
+	// workflows saved with it stay on LTX-2.3. New nodes (version 1.1) default to LTX-2.5.
 	{
 		displayName: 'Model',
 		name: 'model',
@@ -65,16 +83,26 @@ const properties: INodeProperties[] = [
 		description: 'The model to use for video generation',
 		default: 'Ltx2_3_22B_Dist_INT8',
 		required: true,
-		options: [
-			{
-				name: 'LTX-Video-0.9.8 13B',
-				value: 'Ltxv_13B_0_9_8_Distilled_FP8',
+		options: MODEL_OPTIONS,
+		displayOptions: {
+			show: {
+				'@version': [1],
 			},
-			{
-				name: 'LTX-2.3 22B Distilled INT8',
-				value: 'Ltx2_3_22B_Dist_INT8',
+		},
+	},
+	{
+		displayName: 'Model',
+		name: 'model',
+		type: 'options',
+		description: 'The model to use for video generation',
+		default: 'Ltx2_5_22B_Dist_INT8',
+		required: true,
+		options: MODEL_OPTIONS,
+		displayOptions: {
+			show: {
+				'@version': [{ _cnd: { gte: 1.1 } }],
 			},
-		],
+		},
 	},
 	{
 		displayName: 'Ratio',
@@ -148,7 +176,7 @@ const properties: INodeProperties[] = [
 				},
 				displayOptions: {
 					show: {
-						'/model': ['Ltx2_3_22B_Dist_INT8'],
+						'/model': ['Ltx2_5_22B_Dist_INT8', 'Ltx2_3_22B_Dist_INT8'],
 					},
 				},
 				default: 120,
@@ -249,6 +277,91 @@ const properties: INodeProperties[] = [
 					},
 				},
 				default: '512x512',
+			},
+			{
+				displayName: 'Resolution',
+				name: 'Ltx25LandscapeSize',
+				type: 'options',
+				description: 'Width and height of the generated video in pixels',
+				options: [
+					{
+						name: '1344x768',
+						value: '1344x768',
+					},
+					{
+						name: '1024x576',
+						value: '1024x576',
+					},
+					{
+						name: '896x512',
+						value: '896x512',
+					},
+				],
+				displayOptions: {
+					show: {
+						'/model': ['Ltx2_5_22B_Dist_INT8'],
+						'/ratio': ['landscape'],
+					},
+				},
+				default: '1024x576',
+			},
+			{
+				displayName: 'Resolution',
+				name: 'Ltx25PortraitSize',
+				type: 'options',
+				description: 'Width and height of the generated video in pixels',
+				options: [
+					{
+						name: '768x1344',
+						value: '768x1344',
+					},
+					{
+						name: '768x960',
+						value: '768x960',
+					},
+					{
+						name: '576x1024',
+						value: '576x1024',
+					},
+					{
+						name: '512x896',
+						value: '512x896',
+					},
+				],
+				displayOptions: {
+					show: {
+						'/model': ['Ltx2_5_22B_Dist_INT8'],
+						'/ratio': ['portrait'],
+					},
+				},
+				default: '576x1024',
+			},
+			{
+				displayName: 'Resolution',
+				name: 'Ltx25SquareSize',
+				type: 'options',
+				description: 'Width and height of the generated video in pixels',
+				options: [
+					{
+						name: '960x960',
+						value: '960x960',
+					},
+					{
+						name: '768x768',
+						value: '768x768',
+					},
+					{
+						name: '512x512',
+						value: '512x512',
+					},
+				],
+				displayOptions: {
+					show: {
+						'/model': ['Ltx2_5_22B_Dist_INT8'],
+						'/ratio': ['square'],
+					},
+				},
+				default: '768x768',
 			},
 			{
 				displayName: 'Resolution',
@@ -358,7 +471,11 @@ const displayOptions = {
 export const description = updateDisplayOptions(displayOptions, properties);
 
 export async function execute(this: IExecuteFunctions, i: number): Promise<INodeExecutionData[]> {
-	type Model = 'Ltxv_13B_0_9_8_Distilled_FP8' | 'Ltx2_19B_Dist_FP8' | 'Ltx2_3_22B_Dist_INT8';
+	type Model =
+		| 'Ltxv_13B_0_9_8_Distilled_FP8'
+		| 'Ltx2_19B_Dist_FP8'
+		| 'Ltx2_3_22B_Dist_INT8'
+		| 'Ltx2_5_22B_Dist_INT8';
 	type Ratio = 'square' | 'landscape' | 'portrait';
 
 	const source = this.getNodeParameter('source', i) as 'text' | 'image';
@@ -373,10 +490,10 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	// Frames
 	const frames = (options.Ltx1Frames ?? options.Ltx2Frames) as number | undefined;
 
-	// FPS and steps. Guidance is not sent: the model catalogue marks both models as taking no guidance,
-	// and LTX-2.3 as taking no steps either (LTX-Video 0.9.8 runs one fixed step).
+	// FPS and steps. Guidance is not sent: the model catalogue marks all models as taking no guidance,
+	// and LTX-2.5 and LTX-2.3 as taking no steps either (LTX-Video 0.9.8 runs one fixed step).
 	let fps: number, steps: number | undefined;
-	if (model === 'Ltx2_3_22B_Dist_INT8') {
+	if (model === 'Ltx2_5_22B_Dist_INT8' || model === 'Ltx2_3_22B_Dist_INT8') {
 		fps = 24;
 		steps = undefined;
 	} else {
@@ -384,7 +501,10 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		steps = 1;
 	}
 
-	const size = (options.Ltx2SquareSize ??
+	const size = (options.Ltx25SquareSize ??
+		options.Ltx25LandscapeSize ??
+		options.Ltx25PortraitSize ??
+		options.Ltx2SquareSize ??
 		options.Ltx2LandscapeSize ??
 		options.Ltx2PortraitSize ??
 		options.Ltx1SquareSize ??
@@ -395,6 +515,18 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	let width: number, height: number;
 	if (size == null) {
 		switch (`${model}-${ratio}`) {
+			case 'Ltx2_5_22B_Dist_INT8-square':
+				width = 768;
+				height = 768;
+				break;
+			case 'Ltx2_5_22B_Dist_INT8-landscape':
+				width = 1024;
+				height = 576;
+				break;
+			case 'Ltx2_5_22B_Dist_INT8-portrait':
+				width = 576;
+				height = 1024;
+				break;
 			case 'Ltx2_3_22B_Dist_INT8-square':
 				width = 768;
 				height = 768;
