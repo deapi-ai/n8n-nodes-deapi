@@ -24,7 +24,7 @@ export const description: INodeProperties[] = [
 				description: 'Lists what happens on screen, with timestamps (reads the picture, not the audio)',
 			},
 			{
-				name: 'Generate a Video',
+				name: 'Generate',
 				value: 'generate',
 				action: 'Generate a video',
 				description: 'Generates a video from text prompt or image(s)',
@@ -36,13 +36,13 @@ export const description: INodeProperties[] = [
 				description: 'Generates a video conditioned on an audio file and text prompt',
 			},
 			{
-				name: 'Transcribe a Video',
+				name: 'Transcribe',
 				value: 'transcribe',
 				action: 'Transcribe a video',
 				description: 'Transcribes audio from a video to text',
 			},
 			{
-				name: 'Upscale a Video',
+				name: 'Upscale',
 				value: 'upscale',
 				action: 'Upscale a video',
 				description: 'Upscales a video using AI super-resolution models',

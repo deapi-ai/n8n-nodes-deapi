@@ -38,7 +38,7 @@ export class Deapi implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'deAPI',
 		name: 'deapi',
-		icon: 'file:deapi.svg',
+		icon: { light: 'file:deapi.svg', dark: 'file:deapi.svg' },
 		group: ['transform'],
 		// 1.1: Video › Generate and Generate From Audio default to LTX-2.5 (version 1 keeps LTX-2.3)
 		version: [1, 1.1],

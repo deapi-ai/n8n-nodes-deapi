@@ -13,7 +13,7 @@ export class DeApi implements ICredentialType {
 
 	documentationUrl = 'https://docs.deapi.ai/quickstart';
 
-	icon: Icon = 'file:deapi.svg';
+	icon: Icon = { light: 'file:deapi.svg', dark: 'file:deapi.svg' };
 
 	properties: INodeProperties[] = [
 		{

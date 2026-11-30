@@ -28,7 +28,7 @@ export const description: INodeProperties[] = [
 				description: 'Reads the text in an image',
 			},
 			{
-				name: 'Generate an Image',
+				name: 'Generate',
 				value: 'generate',
 				action: 'Generate an image',
 				description: 'Generates an image from a text prompt',
@@ -40,7 +40,7 @@ export const description: INodeProperties[] = [
 				description: 'Remove the background from an image',
 			},
 			{
-				name: 'Upscale an Image',
+				name: 'Upscale',
 				value: 'upscale',
 				action: 'Upscale an image',
 				description: 'Increase an image resolution x4',

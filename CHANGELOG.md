@@ -23,6 +23,8 @@
 - The Resource list is sorted alphabetically (lint rule for five or more options); the default stays Image.
 - Errors are always thrown as n8n node errors (`NodeApiError` / `NodeOperationError`).
 - Node categories set to `Marketing & Content`, as the current community-node rules require.
+- Operation names no longer repeat the resource shown above them: Image › Generate / Upscale, Video › Generate / Transcribe / Upscale, Audio › Transcribe. Only the displayed names changed; saved workflows keep working.
+- Node and credential icons use the themed `{ light, dark }` form (same icon for both).
 - Development: `@n8n/node-cli` and `n8n-workflow` updated; `npm run lint` and `@n8n/scan-community-package` pass.
 
 ### Breaking

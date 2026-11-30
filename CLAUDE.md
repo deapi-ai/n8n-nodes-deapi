@@ -18,6 +18,7 @@ This is an n8n community node package for integrating deAPI (AI model generation
 ### Linting
 - `npm run lint` - Run ESLint checks (n8n community-node rules)
 - `npx @n8n/scan-community-package .` - Run the n8n verification scanner on the built package
+- Run both from a checkout at least two levels below the filesystem root (e.g. `/work/n8n-nodes-deapi`, not `/w`). The community rules look for `package.json` from each file's folder upwards but never check a folder directly below the root, so there they miss it and falsely report `no-credential-reuse` for `deApi` and `no-restricted-imports` for test-only devDependencies such as `jest-mock-extended`.
 
 ### Testing
 - `npm test` - Run Jest tests

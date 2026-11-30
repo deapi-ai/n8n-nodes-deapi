@@ -33,7 +33,7 @@ export const description: INodeProperties[] = [
 				description: 'Converts text to speech audio',
 			},
 			{
-				name: 'Transcribe an Audio',
+				name: 'Transcribe',
 				value: 'transcribe',
 				action: 'Transcribe an audio',
 				description: 'Transcribes an audio file to text',

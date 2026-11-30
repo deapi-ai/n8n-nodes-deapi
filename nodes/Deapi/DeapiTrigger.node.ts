@@ -15,7 +15,7 @@ export class DeapiTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'deAPI Trigger',
 		name: 'deapiTrigger',
-		icon: 'file:deapi.svg',
+		icon: { light: 'file:deapi.svg', dark: 'file:deapi.svg' },
 		group: ['trigger'],
 		version: 1,
 		description: 'Triggers workflows based on the status of the generation job from deAPI.',
