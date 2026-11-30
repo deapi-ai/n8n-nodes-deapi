@@ -1,0 +1,18 @@
+{
+	"request_id": "5438138b-8d06-4875-a924-11eeb8311a1e",
+	"cost": 0.0012,
+	"results": [
+		{
+			"url": "https://deapi.ai",
+			"status": "ok",
+			"title": "deAPI – One API for 100+ AI Models",
+			"image": "https://deapi.ai/images/og/og-deapi.jpg",
+			"text": "deAPI – One API for 100+ AI Models\n\n- Free tier available\n- No subscriptions\n- OpenAI-compatible\n\n# All your AI. One API. \n\n 100+ models: LLMs, image, video, music and more. Up to 20× cheaper than big clouds. \n\n$5 in credits after card verification. No charge.\n\nuptime\n\n>99%\n\nmodels\n\n100+\n\nWorks with the tools you already use\n\n## Ask AI about deAPI\n\n Your AI reads our model list and docs, then tells you which model to use and where. \n\n## Every model type behind one key\n\n Each capability below run"
+		},
+		{
+			"url": "https://unreachable.invalid/page",
+			"status": "unknown",
+			"reason": "fetch_failed"
+		}
+	]
+}

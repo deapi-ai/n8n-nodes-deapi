@@ -7,7 +7,8 @@ export interface TextToImageRequest extends IDataObject {
 	model: string;
 	width: number;
 	height: number;
-	steps: number;
+	steps?: number;
+	quality?: string;
 	seed: number;
 	webhook_url: string;
 }
@@ -20,27 +21,19 @@ export interface TextToVideoRequest extends IDataObject {
 	height: number;
 	negative_prompt?: string;
 	seed: number;
-	steps: number;
-	guidance: number;
+	steps?: number;
+	guidance?: number;
 	fps: number;
 	webhook_url: string;
 }
 
-export interface VideoToTextRequest extends IDataObject {
-	video_url: string;
-	include_ts: boolean;
+export interface TranscriptionUrlRequest extends IDataObject {
+	source_url: string;
 	model: string;
+	include_ts: boolean;
+	ts_level?: string;
+	return_result_in_response: boolean;
 	webhook_url: string;
-}
-
-export interface ImagePromptBoosterRequest extends IDataObject {
-	prompt: string;
-	negative_prompt: string | null;
-}
-
-export interface BoosterResponse extends IDataObject {
-	prompt: string;
-	negative_prompt: string | null;
 }
 
 export interface TextToSpeechRequest extends IDataObject {
@@ -70,10 +63,18 @@ export type VoiceCloneRequest = {
 	webhook_url: string;
 };
 
-export type VideoPromptBoosterRequest = {
+export type PromptEnhancementRequest = {
 	prompt: string;
-	negative_prompt: string | null;
-	image: FormdataFileValue | null;
+	type:
+		| 'images.generations'
+		| 'images.edits'
+		| 'videos.generations'
+		| 'videos.animations'
+		| 'audio.speech'
+		| 'audio.music';
+	model_slug: string;
+	negative_prompt?: string;
+	image?: FormdataFileValue;
 };
 
 export type ImageToVideoRequest = {
@@ -86,8 +87,8 @@ export type ImageToVideoRequest = {
 	last_frame_image: FormdataFileValue | null;
 	negative_prompt: string | null;
 	seed: number;
-	steps: number;
-	guidance: number;
+	steps?: number;
+	guidance?: number;
 	fps: number;
 	webhook_url: string;
 };
@@ -106,18 +107,20 @@ export type AudioToVideoRequest = {
 	webhook_url: string;
 };
 
-export type VideoFileToTextRequest = {
-	video: FormdataFileValue;
-	include_ts: boolean;
+export type TranscriptionFileRequest = {
+	source_file: FormdataFileValue;
 	model: string;
+	include_ts: boolean;
+	ts_level?: string;
+	return_result_in_response: boolean;
 	webhook_url: string;
 };
 
-export type AudioFileToTextRequest = {
-	audio: FormdataFileValue;
-	include_ts: boolean;
+export type SyncTranscriptionRequest = {
+	source_file: FormdataFileValue;
 	model: string;
-	webhook_url: string;
+	include_ts: boolean;
+	ts_level?: string;
 };
 
 export type RemoveBackgroundRequest = {
@@ -129,18 +132,6 @@ export type RemoveBackgroundRequest = {
 export type UpscaleRequest = {
 	image: FormdataFileValue;
 	model: string;
-	webhook_url: string;
-};
-
-export type VideoReplaceRequest = {
-	video: FormdataFileValue;
-	ref_image: FormdataFileValue;
-	model: string;
-	prompt: string | null;
-	width: number | null;
-	height: number | null;
-	steps: number;
-	seed: number;
 	webhook_url: string;
 };
 

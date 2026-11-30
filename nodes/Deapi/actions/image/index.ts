@@ -1,10 +1,12 @@
 import type { INodeProperties } from 'n8n-workflow';
 
+import * as edit from './edit.operation';
 import * as generate from './generate.operation';
+import * as ocr from './ocr.operation';
 import * as removeBackground from './removeBackground.operation';
 import * as upscale from './upscale.operation';
 
-export { generate, removeBackground, upscale };
+export { edit, generate, ocr, removeBackground, upscale };
 
 export const description: INodeProperties[] = [
 	{
@@ -14,7 +16,19 @@ export const description: INodeProperties[] = [
 		noDataExpression: true,
 		options: [
 			{
-				name: 'Generate an Image',
+				name: 'Edit',
+				value: 'edit',
+				action: 'Edit an image',
+				description: 'Changes an image as described by a text prompt',
+			},
+			{
+				name: 'Extract Text (OCR)',
+				value: 'ocr',
+				action: 'Extract text from an image',
+				description: 'Reads the text in an image',
+			},
+			{
+				name: 'Generate',
 				value: 'generate',
 				action: 'Generate an image',
 				description: 'Generates an image from a text prompt',
@@ -26,7 +40,7 @@ export const description: INodeProperties[] = [
 				description: 'Remove the background from an image',
 			},
 			{
-				name: 'Upscale an Image',
+				name: 'Upscale',
 				value: 'upscale',
 				action: 'Upscale an image',
 				description: 'Increase an image resolution x4',
@@ -39,7 +53,9 @@ export const description: INodeProperties[] = [
 			},
 		},
 	},
+	...edit.description,
 	...generate.description,
+	...ocr.description,
 	...removeBackground.description,
 	...upscale.description,
 ];

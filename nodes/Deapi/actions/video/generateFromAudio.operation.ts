@@ -2,6 +2,7 @@ import {
 	IExecuteFunctions,
 	INodeExecutionData,
 	INodeProperties,
+	INodePropertyOptions,
 	NodeOperationError,
 	updateDisplayOptions,
 } from 'n8n-workflow';
@@ -11,6 +12,17 @@ import type { FormdataFileValue } from '../../helpers/formdata';
 import { apiRequest } from '../../transport';
 import { getBinaryDataFile } from '../../helpers/binary-data';
 import { generateFormdataBody } from '../../helpers/formdata';
+
+const MODEL_OPTIONS: INodePropertyOptions[] = [
+	{
+		name: 'LTX-2.5 22B Distilled INT8',
+		value: 'Ltx2_5_22B_Dist_INT8',
+	},
+	{
+		name: 'LTX-2.3 22B Distilled INT8',
+		value: 'Ltx2_3_22B_Dist_INT8',
+	},
+];
 
 const properties: INodeProperties[] = [
 	{
@@ -34,6 +46,35 @@ const properties: INodeProperties[] = [
 		placeholder: 'e.g. data',
 		description:
 			'The name of the binary field containing the audio file. Supported formats: MP3, WAV, OGG, FLAC. Max 20 MB.',
+	},
+	// Node version 1 ran on LTX-2.3 only, so it keeps that as the default; new nodes (1.1) default to LTX-2.5
+	{
+		displayName: 'Model',
+		name: 'model',
+		type: 'options',
+		description: 'The model to use for video generation',
+		default: 'Ltx2_3_22B_Dist_INT8',
+		required: true,
+		options: MODEL_OPTIONS,
+		displayOptions: {
+			show: {
+				'@version': [1],
+			},
+		},
+	},
+	{
+		displayName: 'Model',
+		name: 'model',
+		type: 'options',
+		description: 'The model to use for video generation',
+		default: 'Ltx2_5_22B_Dist_INT8',
+		required: true,
+		options: MODEL_OPTIONS,
+		displayOptions: {
+			show: {
+				'@version': [{ _cnd: { gte: 1.1 } }],
+			},
+		},
 	},
 	{
 		displayName: 'Ratio',
@@ -95,6 +136,91 @@ const properties: INodeProperties[] = [
 			},
 			{
 				displayName: 'Resolution',
+				name: 'ltx25SquareSize',
+				type: 'options',
+				description: 'Width and height of the generated video in pixels',
+				options: [
+					{
+						name: '960x960',
+						value: '960x960',
+					},
+					{
+						name: '768x768',
+						value: '768x768',
+					},
+					{
+						name: '512x512',
+						value: '512x512',
+					},
+				],
+				displayOptions: {
+					show: {
+						'/model': ['Ltx2_5_22B_Dist_INT8'],
+						'/ratio': ['square'],
+					},
+				},
+				default: '768x768',
+			},
+			{
+				displayName: 'Resolution',
+				name: 'ltx25LandscapeSize',
+				type: 'options',
+				description: 'Width and height of the generated video in pixels',
+				options: [
+					{
+						name: '1344x768',
+						value: '1344x768',
+					},
+					{
+						name: '1024x576',
+						value: '1024x576',
+					},
+					{
+						name: '896x512',
+						value: '896x512',
+					},
+				],
+				displayOptions: {
+					show: {
+						'/model': ['Ltx2_5_22B_Dist_INT8'],
+						'/ratio': ['landscape'],
+					},
+				},
+				default: '1024x576',
+			},
+			{
+				displayName: 'Resolution',
+				name: 'ltx25PortraitSize',
+				type: 'options',
+				description: 'Width and height of the generated video in pixels',
+				options: [
+					{
+						name: '768x1344',
+						value: '768x1344',
+					},
+					{
+						name: '768x960',
+						value: '768x960',
+					},
+					{
+						name: '576x1024',
+						value: '576x1024',
+					},
+					{
+						name: '512x896',
+						value: '512x896',
+					},
+				],
+				displayOptions: {
+					show: {
+						'/model': ['Ltx2_5_22B_Dist_INT8'],
+						'/ratio': ['portrait'],
+					},
+				},
+				default: '768x960',
+			},
+			{
+				displayName: 'Resolution',
 				name: 'squareSize',
 				type: 'options',
 				description: 'Width and height of the generated video in pixels',
@@ -114,6 +240,7 @@ const properties: INodeProperties[] = [
 				],
 				displayOptions: {
 					show: {
+						'/model': ['Ltx2_3_22B_Dist_INT8'],
 						'/ratio': ['square'],
 					},
 				},
@@ -132,6 +259,7 @@ const properties: INodeProperties[] = [
 				],
 				displayOptions: {
 					show: {
+						'/model': ['Ltx2_3_22B_Dist_INT8'],
 						'/ratio': ['landscape'],
 					},
 				},
@@ -154,6 +282,7 @@ const properties: INodeProperties[] = [
 				],
 				displayOptions: {
 					show: {
+						'/model': ['Ltx2_3_22B_Dist_INT8'],
 						'/ratio': ['portrait'],
 					},
 				},
@@ -197,24 +326,32 @@ const displayOptions = {
 export const description = updateDisplayOptions(displayOptions, properties);
 
 export async function execute(this: IExecuteFunctions, i: number): Promise<INodeExecutionData[]> {
+	type Model = 'Ltx2_5_22B_Dist_INT8' | 'Ltx2_3_22B_Dist_INT8';
 	type Ratio = 'square' | 'landscape' | 'portrait';
 
 	const prompt = this.getNodeParameter('prompt', i) as string;
 	const audioBinaryProperty = this.getNodeParameter('audioBinaryProperty', i) as string;
+	// Version 1 of the node had no Model parameter and ran on LTX-2.3
+	const model = this.getNodeParameter(
+		'model',
+		i,
+		this.getNode().typeVersion >= 1.1 ? 'Ltx2_5_22B_Dist_INT8' : 'Ltx2_3_22B_Dist_INT8',
+	) as Model;
 	const ratio = this.getNodeParameter('ratio', i) as Ratio;
 	const options = this.getNodeParameter('options', i);
 
-	// Fixed values
-	const model = 'Ltx2_3_22B_Dist_INT8';
+	// Fixed value: both models take 24 fps only
 	const fps = 24;
 
 	// Frames
 	const frames = (options.frames as number | undefined) ?? 120;
 
 	// Resolution
-	const size = (options.squareSize ?? options.landscapeSize ?? options.portraitSize) as
-		| string
-		| undefined;
+	const size = (
+		model === 'Ltx2_5_22B_Dist_INT8'
+			? (options.ltx25SquareSize ?? options.ltx25LandscapeSize ?? options.ltx25PortraitSize)
+			: (options.squareSize ?? options.landscapeSize ?? options.portraitSize)
+	) as string | undefined;
 
 	let width: number, height: number;
 	if (size == null) {
@@ -307,7 +444,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	const boundary = `----n8nFormBoundary${Date.now()}`;
 	const body = generateFormdataBody(boundary, request);
 
-	await apiRequest.call(this, 'POST', '/aud2video', {
+	await apiRequest.call(this, 'POST', '/videos/audio-syncs', {
 		headers: {
 			'Content-Type': `multipart/form-data; boundary=${boundary}`,
 		},

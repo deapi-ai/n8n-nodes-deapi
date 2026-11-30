@@ -1,4 +1,3 @@
-/* eslint-disable @n8n/community-nodes/no-restricted-imports */
 import * as crypto from 'crypto';
 import type { IBinaryData, IWebhookFunctions } from 'n8n-workflow';
 import { mockDeep } from 'jest-mock-extended';
@@ -144,6 +143,38 @@ describe('Deapi webhook handler', () => {
 				result_url: resultUrl,
 				job_request_id: 'req_123',
 			});
+		});
+
+		it('should add the transcript to the item for a transcription job', async () => {
+			const resultUrl = 'https://storage.deapi.ai/results/transcript.json';
+			const { mock } = createWebhookMock('job.completed', {
+				result_url: resultUrl,
+				job_request_id: 'req_321',
+			});
+			(mock.getNodeParameter as jest.Mock).mockImplementation((name: string) =>
+				name === 'resource' ? 'audio' : 'transcribe',
+			);
+			const preparedBinaryData = {
+				data: 'base64-data',
+				mimeType: 'application/json',
+				fileName: 'transcript.json',
+			} as IBinaryData;
+			mock.helpers.httpRequest.mockResolvedValue({
+				body: Buffer.from(JSON.stringify({ text: 'Hello there.', language: 'en', segments: [] })),
+				headers: { 'content-type': 'application/json' },
+			});
+			mock.helpers.prepareBinaryData.mockResolvedValue(preparedBinaryData);
+
+			const result = await deapi.webhook.call(mock);
+
+			expect(result.workflowData![0][0].json).toEqual({
+				result_url: resultUrl,
+				job_request_id: 'req_321',
+				transcription: 'Hello there.',
+				language: 'en',
+				segments: [],
+			});
+			expect(result.workflowData![0][0].binary).toEqual({ data: preparedBinaryData });
 		});
 
 		it('should return JSON data when result_url is not present', async () => {

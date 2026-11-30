@@ -1,0 +1,1301 @@
+{
+	"data": [
+		{
+			"slug": "veo-3.1",
+			"name": "Veo 3.1",
+			"inference_types": [
+				"txt2video"
+			],
+			"info": {
+				"limits": {
+					"max_fps": 24,
+					"min_fps": 24,
+					"max_side": 1920,
+					"min_side": 720,
+					"max_ratio": 1.78,
+					"max_steps": 1,
+					"max_width": 1920,
+					"min_steps": 1,
+					"min_width": 720,
+					"max_frames": 193,
+					"max_height": 1920,
+					"max_pixels": 2073600,
+					"min_frames": 97,
+					"min_height": 720,
+					"dimension_multiple": 8
+				},
+				"defaults": {
+					"fps": 24,
+					"steps": 1,
+					"width": 1280,
+					"frames": 97,
+					"height": 720,
+					"prompt": "Generate a test video"
+				},
+				"features": {
+					"supports_guidance": false,
+					"supports_negative_prompt": false
+				}
+			}
+		},
+		{
+			"slug": "veo-3.1-fast",
+			"name": "Veo 3.1 Fast",
+			"inference_types": [
+				"txt2video"
+			],
+			"info": {
+				"limits": {
+					"max_fps": 24,
+					"min_fps": 24,
+					"max_side": 1920,
+					"min_side": 720,
+					"max_ratio": 1.78,
+					"max_steps": 1,
+					"max_width": 1920,
+					"min_steps": 1,
+					"min_width": 720,
+					"max_frames": 193,
+					"max_height": 1920,
+					"max_pixels": 2073600,
+					"min_frames": 97,
+					"min_height": 720,
+					"dimension_multiple": 8
+				},
+				"defaults": {
+					"fps": 24,
+					"steps": 1,
+					"width": 1280,
+					"frames": 97,
+					"height": 720,
+					"prompt": "Generate a test video"
+				},
+				"features": {
+					"supports_guidance": false,
+					"supports_negative_prompt": false
+				}
+			}
+		},
+		{
+			"slug": "kling-4",
+			"name": "Kling 4.0",
+			"inference_types": [
+				"txt2video",
+				"img2video"
+			],
+			"info": {
+				"limits": {
+					"max_fps": 24,
+					"min_fps": 24,
+					"max_side": null,
+					"min_side": null,
+					"max_ratio": 2.34,
+					"max_width": 2520,
+					"min_width": 720,
+					"max_frames": 721,
+					"max_height": 1920,
+					"max_pixels": 2722000,
+					"min_frames": 73,
+					"min_height": 720,
+					"max_ref_files": 0,
+					"max_ref_audios": 0,
+					"max_ref_images": 0,
+					"max_ref_videos": 0,
+					"dimension_multiple": 2,
+					"max_ref_audio_duration": 0,
+					"max_ref_video_duration": null,
+					"min_ref_audio_duration": 0,
+					"min_ref_video_duration": null
+				},
+				"defaults": {
+					"fps": 24,
+					"width": 1280,
+					"frames": 121,
+					"height": 720,
+					"prompt": "A red fox walks slowly through fresh snow in a quiet pine forest, soft morning light, cinematic"
+				},
+				"features": {
+					"supports_steps": false,
+					"supports_guidance": false,
+					"supports_audio_refs": null,
+					"supports_image_refs": null,
+					"supports_last_frame": true,
+					"supports_video_refs": null,
+					"supports_negative_prompt": false
+				}
+			}
+		},
+		{
+			"slug": "gpt-image-2.6",
+			"name": "GPT Image 2.6",
+			"inference_types": [
+				"img2img",
+				"txt2img"
+			],
+			"info": {
+				"limits": {
+					"max_side": 3840,
+					"min_side": 640,
+					"max_ratio": 3,
+					"max_width": 3840,
+					"min_width": 640,
+					"max_height": 3840,
+					"max_pixels": 8294400,
+					"min_height": 640,
+					"quality_options": [
+						"low",
+						"medium",
+						"high",
+						"auto"
+					],
+					"resolution_step": 16,
+					"max_input_images": 5,
+					"dimension_multiple": 16
+				},
+				"defaults": {
+					"width": 1024,
+					"height": 768,
+					"prompt": "Ai image",
+					"quality": "medium"
+				},
+				"features": {
+					"supports_steps": false,
+					"supports_quality": true,
+					"supports_guidance": false,
+					"supports_negative_prompt": false,
+					"supports_custom_output_size": true
+				}
+			}
+		},
+		{
+			"slug": "seedance-2.5",
+			"name": "Seedance 2.5",
+			"inference_types": [
+				"img2video",
+				"txt2video"
+			],
+			"info": {
+				"limits": {
+					"max_fps": 24,
+					"min_fps": 24,
+					"max_side": 2206,
+					"min_side": 432,
+					"max_ratio": 2.34,
+					"max_width": 2206,
+					"min_width": 432,
+					"max_frames": 721,
+					"max_height": 2206,
+					"max_pixels": 2090000,
+					"min_frames": 97,
+					"min_height": 432,
+					"max_ref_files": 12,
+					"max_ref_audios": 3,
+					"max_ref_images": 9,
+					"max_ref_videos": 1,
+					"dimension_multiple": 2,
+					"max_ref_audio_duration": 30.2,
+					"max_ref_video_duration": 30.2,
+					"min_ref_audio_duration": 1.8,
+					"min_ref_video_duration": 1.8,
+					"min_ref_image_ratio": 0.25,
+					"max_ref_image_ratio": 4
+				},
+				"defaults": {
+					"fps": 24,
+					"width": 1280,
+					"frames": 121,
+					"height": 720,
+					"prompt": "Generate video"
+				},
+				"features": {
+					"supports_steps": false,
+					"supports_guidance": false,
+					"supports_audio_refs": true,
+					"supports_image_refs": true,
+					"supports_last_frame": true,
+					"supports_video_refs": true,
+					"supports_negative_prompt": false
+				}
+			}
+		},
+		{
+			"slug": "LightOnOcr_3_4B_Q8",
+			"name": "LightOnOCR-3-4B",
+			"inference_types": [
+				"img2txt"
+			],
+			"info": {
+				"limits": {
+					"max_side": null,
+					"min_side": null,
+					"max_ratio": null,
+					"max_width": 4096,
+					"min_width": 128,
+					"max_height": 4096,
+					"max_pixels": null,
+					"min_height": 127,
+					"dimension_multiple": null
+				}
+			}
+		},
+		{
+			"slug": "nano-banana-2.1",
+			"name": "Nano Banana 2.1",
+			"inference_types": [
+				"txt2img",
+				"img2img"
+			],
+			"info": {
+				"limits": {
+					"max_side": 11712,
+					"min_side": 352,
+					"max_ratio": 8.4,
+					"max_width": 11712,
+					"min_width": 352,
+					"max_height": 11712,
+					"max_pixels": 17203200,
+					"min_height": 352,
+					"quality_options": [],
+					"resolution_step": 16,
+					"max_input_images": 5,
+					"dimension_multiple": 16
+				},
+				"defaults": {
+					"width": 1024,
+					"height": 1024,
+					"prompt": "test",
+					"quality": null
+				},
+				"features": {
+					"supports_steps": false,
+					"supports_quality": false,
+					"supports_guidance": false,
+					"supports_negative_prompt": false,
+					"supports_custom_output_size": true
+				}
+			}
+		},
+		{
+			"slug": "MiniMaxMusic3_11B_INT8",
+			"name": "MiniMax Music3 11B INT8",
+			"inference_types": [
+				"txt2music"
+			],
+			"info": {
+				"limits": {
+					"max_bpm": 30,
+					"min_bpm": 30,
+					"max_steps": 30,
+					"min_steps": 30,
+					"max_caption": 2000,
+					"min_caption": 3,
+					"max_duration": 300,
+					"max_guidance": 1.7,
+					"min_duration": 20,
+					"min_guidance": 1.7,
+					"output_formats": [
+						"mp3"
+					],
+					"max_ref_audio_duration": 0,
+					"min_ref_audio_duration": 0,
+					"max_duration_by_format": {
+						"mp3": 2595
+					}
+				},
+				"defaults": {
+					"format": "mp3"
+				},
+				"features": {
+					"supports_bpm": true,
+					"supports_keyscale": true,
+					"supports_timesignature": true,
+					"supports_vocal_language": true,
+					"supports_reference_audio": true
+				}
+			}
+		},
+		{
+			"slug": "gpt-image-2.5",
+			"name": "GPT Image 2.5",
+			"inference_types": [
+				"txt2img",
+				"img2img"
+			],
+			"info": {
+				"limits": {
+					"max_side": 3840,
+					"min_side": 640,
+					"max_ratio": 3,
+					"max_width": 3840,
+					"min_width": 640,
+					"max_height": 3840,
+					"max_pixels": 8294400,
+					"min_height": 640,
+					"quality_options": [
+						"low",
+						"medium",
+						"high",
+						"auto"
+					],
+					"resolution_step": 16,
+					"max_input_images": 5,
+					"dimension_multiple": 16
+				},
+				"defaults": {
+					"width": 1024,
+					"height": 768,
+					"prompt": "a",
+					"quality": "high"
+				},
+				"features": {
+					"supports_steps": false,
+					"supports_quality": true,
+					"supports_guidance": false,
+					"supports_negative_prompt": false,
+					"supports_custom_output_size": true
+				}
+			}
+		},
+		{
+			"slug": "Marlin_2B",
+			"name": "Marlin 2B",
+			"inference_types": [
+				"video2desc",
+				"video_file2desc"
+			],
+			"info": {
+				"limits": {
+					"available_presets": [
+						"fast",
+						"balanced",
+						"detail"
+					],
+					"max_video_duration_seconds": 7200
+				},
+				"features": {
+					"supports_presets": true
+				}
+			}
+		},
+		{
+			"slug": "Ltx2_5_22B_Dist_INT8",
+			"name": "LTX-2.5 22B Distilled INT8",
+			"inference_types": [
+				"img2video",
+				"txt2video",
+				"audio2video"
+			],
+			"info": {
+				"limits": {
+					"max_fps": 24,
+					"min_fps": 24,
+					"max_side": 1344,
+					"min_side": 512,
+					"max_ratio": 2,
+					"max_width": 1344,
+					"min_width": 512,
+					"max_frames": 241,
+					"max_height": 1344,
+					"max_pixels": 1032192,
+					"min_frames": 49,
+					"min_height": 512,
+					"max_ref_files": null,
+					"max_ref_audios": null,
+					"max_ref_images": null,
+					"max_ref_videos": null,
+					"dimension_multiple": 64,
+					"max_ref_audio_duration": 10,
+					"max_ref_video_duration": null,
+					"min_ref_audio_duration": 1,
+					"min_ref_video_duration": null
+				},
+				"defaults": {
+					"fps": 24,
+					"width": 768,
+					"frames": 120,
+					"height": 768,
+					"prompt": "Prompt"
+				},
+				"features": {
+					"supports_steps": false,
+					"supports_guidance": false,
+					"supports_audio_refs": null,
+					"supports_image_refs": null,
+					"supports_last_frame": true,
+					"supports_video_refs": null,
+					"supports_negative_prompt": false
+				}
+			}
+		},
+		{
+			"slug": "MiniMaxH3_33B_Turbo_INT8",
+			"name": "MiniMax H3 33B Turbo INT8",
+			"inference_types": [
+				"img2video",
+				"txt2video"
+			],
+			"info": {
+				"limits": {
+					"max_fps": 24,
+					"min_fps": 24,
+					"max_side": 1344,
+					"min_side": 512,
+					"max_ratio": null,
+					"max_width": 1344,
+					"min_width": 512,
+					"max_frames": 243,
+					"max_height": 1344,
+					"max_pixels": 1032192,
+					"min_frames": 56,
+					"min_height": 512,
+					"max_ref_files": 3,
+					"max_ref_audios": 3,
+					"max_ref_images": 3,
+					"max_ref_videos": 1,
+					"dimension_multiple": 32,
+					"max_ref_audio_duration": 10,
+					"max_ref_video_duration": 2.3,
+					"min_ref_audio_duration": 1,
+					"min_ref_video_duration": 0.5,
+					"min_ref_image_ratio": 0.25,
+					"max_ref_image_ratio": 4
+				},
+				"defaults": {
+					"fps": 24,
+					"width": 1344,
+					"frames": 124,
+					"height": 768,
+					"prompt": "Prompt"
+				},
+				"features": {
+					"supports_steps": false,
+					"supports_guidance": false,
+					"supports_audio_refs": true,
+					"supports_image_refs": true,
+					"supports_last_frame": true,
+					"supports_video_refs": true,
+					"supports_negative_prompt": false
+				}
+			}
+		},
+		{
+			"slug": "WhisperLargeV3Ct2",
+			"name": "Whisper Large V3 CT2",
+			"inference_types": [
+				"audio2text",
+				"video2text",
+				"audio_file2text",
+				"video_file2text"
+			],
+			"info": {
+				"limits": {
+					"languages": [],
+					"output_format": "json",
+					"timestamp_levels": [
+						"segment",
+						"word"
+					]
+				},
+				"features": {
+					"supports_timestamps": true,
+					"supports_diarization": true
+				}
+			}
+		},
+		{
+			"slug": "nano-banana-2",
+			"name": "Nano Banana 2",
+			"inference_types": [
+				"txt2img"
+			],
+			"info": {
+				"limits": {
+					"max_side": 4096,
+					"min_side": 176,
+					"max_ratio": 8.4,
+					"max_width": 4096,
+					"min_width": 176,
+					"max_height": 4096,
+					"max_pixels": 16777216,
+					"min_height": 176,
+					"quality_options": [],
+					"resolution_step": 16,
+					"max_input_images": 5,
+					"dimension_multiple": 16
+				},
+				"defaults": {
+					"width": 1024,
+					"height": 1024,
+					"prompt": "abc",
+					"quality": null
+				},
+				"features": {
+					"supports_steps": false,
+					"supports_quality": false,
+					"supports_guidance": false,
+					"supports_negative_prompt": false,
+					"supports_custom_output_size": false
+				}
+			}
+		},
+		{
+			"slug": "gpt-image-2",
+			"name": "GPT Image 2",
+			"inference_types": [
+				"img2img",
+				"txt2img"
+			],
+			"info": {
+				"limits": {
+					"max_side": null,
+					"min_side": null,
+					"max_ratio": null,
+					"max_width": 2048,
+					"min_width": 512,
+					"max_height": 2048,
+					"max_pixels": null,
+					"min_height": 512,
+					"quality_options": [
+						"low",
+						"medium",
+						"high",
+						"auto"
+					],
+					"resolution_step": 64,
+					"max_input_images": 2,
+					"dimension_multiple": null
+				},
+				"defaults": {
+					"width": 1024,
+					"height": 1024,
+					"prompt": "a",
+					"quality": "medium"
+				},
+				"features": {
+					"supports_steps": false,
+					"supports_quality": true,
+					"supports_guidance": false,
+					"supports_negative_prompt": false,
+					"supports_custom_output_size": false
+				}
+			}
+		},
+		{
+			"slug": "gpt-image-1.5",
+			"name": "GPT Image 1.5",
+			"inference_types": [
+				"img2img",
+				"txt2img"
+			],
+			"info": {
+				"limits": {
+					"max_side": null,
+					"min_side": null,
+					"max_ratio": null,
+					"max_width": 1536,
+					"min_width": 1024,
+					"max_height": 1536,
+					"max_pixels": null,
+					"min_height": 1024,
+					"quality_options": [
+						"low",
+						"medium",
+						"high"
+					],
+					"resolution_step": 64,
+					"max_input_images": 2,
+					"dimension_multiple": null
+				},
+				"defaults": {
+					"width": 1024,
+					"height": 1024,
+					"prompt": "a",
+					"quality": "medium"
+				},
+				"features": {
+					"supports_steps": false,
+					"supports_quality": true,
+					"supports_guidance": false,
+					"supports_negative_prompt": false,
+					"supports_custom_output_size": false
+				}
+			}
+		},
+		{
+			"slug": "ZAnimeDistill_8Step_INT8",
+			"name": "Z-Anime Distill 8-Step INT8",
+			"inference_types": [
+				"txt2img"
+			],
+			"info": {
+				"limits": {
+					"max_side": null,
+					"min_side": null,
+					"max_ratio": null,
+					"max_steps": 16,
+					"max_width": 2048,
+					"min_steps": 4,
+					"min_width": 128,
+					"max_height": 2048,
+					"max_pixels": null,
+					"min_height": 128,
+					"quality_options": [],
+					"resolution_step": 16,
+					"dimension_multiple": 16
+				},
+				"defaults": {
+					"steps": 8,
+					"width": 768,
+					"height": 768,
+					"quality": null,
+					"negative_prompt": "Negative prompt"
+				},
+				"features": {
+					"supports_steps": true,
+					"supports_quality": null,
+					"supports_guidance": false,
+					"supports_negative_prompt": true
+				}
+			}
+		},
+		{
+			"slug": "FlashVSR_Tiny",
+			"name": "FlashVSR Tiny",
+			"inference_types": [
+				"vid-upscale"
+			],
+			"info": {
+				"limits": {
+					"max_side": 1344,
+					"min_side": 128,
+					"max_ratio": null,
+					"max_scale": 4,
+					"max_width": 1344,
+					"min_scale": 2,
+					"min_width": 128,
+					"max_height": 1344,
+					"max_pixels": 1032192,
+					"min_height": 128,
+					"dimension_multiple": null,
+					"max_video_duration_seconds": 11
+				}
+			}
+		},
+		{
+			"slug": "RealESRGAN_Vid_x2",
+			"name": "RealESRGAN Video x2",
+			"inference_types": [
+				"vid-upscale"
+			],
+			"info": {
+				"limits": {
+					"max_side": 1344,
+					"min_side": 128,
+					"max_ratio": null,
+					"max_scale": null,
+					"max_width": 1344,
+					"min_scale": null,
+					"min_width": 128,
+					"max_height": 1344,
+					"max_pixels": 1032192,
+					"min_height": 128,
+					"dimension_multiple": null,
+					"max_video_duration_seconds": 20
+				}
+			}
+		},
+		{
+			"slug": "RealESRGAN_Vid_x4",
+			"name": "RealESRGAN Video x4",
+			"inference_types": [
+				"vid-upscale"
+			],
+			"info": {
+				"limits": {
+					"max_side": 1344,
+					"min_side": 128,
+					"max_ratio": null,
+					"max_scale": null,
+					"max_width": 1344,
+					"min_scale": null,
+					"min_width": 128,
+					"max_height": 1344,
+					"max_pixels": 1032192,
+					"min_height": 128,
+					"dimension_multiple": null,
+					"max_video_duration_seconds": 15
+				}
+			}
+		},
+		{
+			"slug": "AceStep_1_5_XL_Base_INT8",
+			"name": "ACE-Step 1.5 XL Base INT8",
+			"inference_types": [
+				"txt2music"
+			],
+			"info": {
+				"limits": {
+					"max_bpm": 200,
+					"min_bpm": 50,
+					"max_steps": 100,
+					"min_steps": 5,
+					"max_caption": 300,
+					"min_caption": 3,
+					"max_duration": 300,
+					"max_guidance": 20,
+					"min_duration": 30,
+					"min_guidance": 3,
+					"output_formats": [
+						"mp3"
+					],
+					"max_ref_audio_duration": 60,
+					"min_ref_audio_duration": 5,
+					"max_duration_by_format": {
+						"mp3": 2595
+					}
+				},
+				"defaults": {
+					"format": "mp3"
+				},
+				"features": {
+					"supports_bpm": true,
+					"supports_keyscale": true,
+					"supports_timesignature": true,
+					"supports_vocal_language": true,
+					"supports_reference_audio": true
+				}
+			}
+		},
+		{
+			"slug": "AceStep_1_5_XL_Turbo_INT8",
+			"name": "ACE-Step 1.5 XL Turbo INT8",
+			"inference_types": [
+				"txt2music"
+			],
+			"info": {
+				"limits": {
+					"max_bpm": 200,
+					"min_bpm": 50,
+					"max_steps": 8,
+					"min_steps": 8,
+					"max_caption": 300,
+					"min_caption": 3,
+					"max_duration": 300,
+					"max_guidance": 1,
+					"min_duration": 10,
+					"min_guidance": 1,
+					"output_formats": [
+						"mp3"
+					],
+					"max_ref_audio_duration": 60,
+					"min_ref_audio_duration": 5,
+					"max_duration_by_format": {
+						"mp3": 2595
+					}
+				},
+				"defaults": {
+					"steps": 8,
+					"format": "mp3",
+					"guidance": 1
+				},
+				"features": {
+					"supports_bpm": true,
+					"supports_keyscale": true,
+					"supports_timesignature": true,
+					"supports_vocal_language": true,
+					"supports_reference_audio": true
+				}
+			}
+		},
+		{
+			"slug": "Ltx2_3_22B_Dist_INT8",
+			"name": "LTX-2.3 22B Distilled INT8",
+			"inference_types": [
+				"img2video",
+				"txt2video",
+				"audio2video"
+			],
+			"info": {
+				"limits": {
+					"max_fps": 24,
+					"min_fps": 24,
+					"max_side": null,
+					"min_side": null,
+					"max_ratio": null,
+					"max_width": 1024,
+					"min_width": 512,
+					"max_frames": 241,
+					"max_height": 1024,
+					"max_pixels": null,
+					"min_frames": 49,
+					"min_height": 512,
+					"max_ref_files": null,
+					"max_ref_audios": null,
+					"max_ref_images": null,
+					"max_ref_videos": null,
+					"dimension_multiple": null,
+					"max_ref_audio_duration": 11,
+					"max_ref_video_duration": null,
+					"min_ref_audio_duration": 1,
+					"min_ref_video_duration": null
+				},
+				"defaults": {
+					"fps": 24,
+					"width": 768,
+					"frames": 120,
+					"height": 768,
+					"prompt": "Prompt"
+				},
+				"features": {
+					"supports_steps": false,
+					"supports_guidance": false,
+					"supports_audio_refs": null,
+					"supports_image_refs": null,
+					"supports_last_frame": true,
+					"supports_video_refs": null,
+					"supports_negative_prompt": false
+				}
+			}
+		},
+		{
+			"slug": "Qwen3_TTS_12Hz_1_7B_VoiceDesign",
+			"name": "Qwen3 TTS VoiceDesign",
+			"inference_types": [
+				"txt2audio"
+			],
+			"info": {
+				"limits": {
+					"max_text": 5000,
+					"min_text": 10,
+					"max_speed": 1,
+					"min_speed": 1,
+					"output_formats": [
+						"mp3"
+					],
+					"available_ratios": [
+						24000
+					],
+					"max_ref_audio_duration": null,
+					"min_ref_audio_duration": null
+				},
+				"defaults": {
+					"lang": "English",
+					"speed": 1,
+					"voice": "default",
+					"format": "mp3",
+					"sample_rate": 24000
+				},
+				"features": {
+					"supports_voice_clone": false,
+					"supports_custom_voice": false,
+					"supports_voice_design": true
+				}
+			}
+		},
+		{
+			"slug": "Qwen3_TTS_12Hz_1_7B_Base",
+			"name": "Qwen3 TTS VoiceClone",
+			"inference_types": [
+				"txt2audio"
+			],
+			"info": {
+				"limits": {
+					"max_text": 5000,
+					"min_text": 10,
+					"max_speed": 1,
+					"min_speed": 1,
+					"output_formats": [
+						"mp3"
+					],
+					"available_ratios": [
+						24000
+					],
+					"max_ref_audio_duration": 15,
+					"min_ref_audio_duration": 5
+				},
+				"defaults": {
+					"lang": "English",
+					"speed": 1,
+					"voice": "default",
+					"format": "mp3",
+					"sample_rate": 24000
+				},
+				"features": {
+					"supports_voice_clone": true,
+					"supports_custom_voice": false,
+					"supports_voice_design": false
+				}
+			}
+		},
+		{
+			"slug": "Qwen3_TTS_12Hz_1_7B_CustomVoice",
+			"name": "Qwen3 TTS CustomVoice",
+			"inference_types": [
+				"txt2audio"
+			],
+			"info": {
+				"limits": {
+					"max_text": 5000,
+					"min_text": 10,
+					"max_speed": 1,
+					"min_speed": 1,
+					"output_formats": [
+						"mp3"
+					],
+					"available_ratios": [
+						24000
+					],
+					"max_ref_audio_duration": null,
+					"min_ref_audio_duration": null
+				},
+				"defaults": {
+					"lang": "English",
+					"speed": 1,
+					"voice": "Vivian",
+					"format": "mp3",
+					"sample_rate": 24000
+				},
+				"features": {
+					"supports_voice_clone": false,
+					"supports_custom_voice": true,
+					"supports_voice_design": false
+				}
+			}
+		},
+		{
+			"slug": "Chatterbox",
+			"name": "Chatterbox",
+			"inference_types": [
+				"txt2audio"
+			],
+			"info": {
+				"limits": {
+					"max_text": 2000,
+					"min_text": 10,
+					"max_speed": 1,
+					"min_speed": 1,
+					"output_formats": [
+						"mp3"
+					],
+					"available_ratios": [
+						24000
+					],
+					"max_ref_audio_duration": null,
+					"min_ref_audio_duration": null
+				},
+				"defaults": {
+					"lang": "en",
+					"speed": 1,
+					"voice": "default",
+					"format": "mp3",
+					"sample_rate": 24000
+				},
+				"features": {
+					"supports_voice_clone": false,
+					"supports_custom_voice": true,
+					"supports_voice_design": false
+				}
+			}
+		},
+		{
+			"slug": "Flux_2_Klein_4B_BF16",
+			"name": "FLUX.2 Klein 4B BF16",
+			"inference_types": [
+				"txt2img",
+				"img2img"
+			],
+			"info": {
+				"limits": {
+					"max_side": null,
+					"min_side": null,
+					"max_ratio": null,
+					"max_steps": 4,
+					"max_width": 1536,
+					"min_steps": 4,
+					"min_width": 256,
+					"max_height": 1536,
+					"max_pixels": null,
+					"min_height": 256,
+					"quality_options": [],
+					"resolution_step": 16,
+					"max_input_images": 3,
+					"dimension_multiple": null
+				},
+				"defaults": {
+					"steps": 4,
+					"width": 1024,
+					"height": 1024,
+					"prompt": "Prompt",
+					"quality": null
+				},
+				"features": {
+					"supports_steps": true,
+					"supports_quality": null,
+					"supports_guidance": false,
+					"supports_negative_prompt": false,
+					"supports_custom_output_size": true
+				}
+			}
+		},
+		{
+			"slug": "RealESRGAN_x4",
+			"name": "RealESRGAN x4",
+			"inference_types": [
+				"img-upscale"
+			],
+			"info": {
+				"limits": {
+					"max_side": null,
+					"min_side": null,
+					"max_ratio": null,
+					"max_width": 2048,
+					"min_width": 128,
+					"max_height": 2048,
+					"max_pixels": null,
+					"min_height": 128,
+					"dimension_multiple": null
+				}
+			}
+		},
+		{
+			"slug": "Ben2",
+			"name": "Ben2",
+			"inference_types": [
+				"img-rmbg"
+			],
+			"info": {
+				"limits": {
+					"max_side": null,
+					"min_side": null,
+					"max_ratio": null,
+					"max_width": 2048,
+					"min_width": 128,
+					"max_height": 2048,
+					"max_pixels": null,
+					"min_height": 128,
+					"dimension_multiple": null
+				}
+			}
+		},
+		{
+			"slug": "ZImageTurbo_INT8",
+			"name": "Z-Image-Turbo INT8",
+			"inference_types": [
+				"txt2img"
+			],
+			"info": {
+				"limits": {
+					"max_side": null,
+					"min_side": null,
+					"max_ratio": null,
+					"max_steps": 50,
+					"max_width": 2048,
+					"min_steps": 1,
+					"min_width": 128,
+					"max_height": 2048,
+					"max_pixels": null,
+					"min_height": 128,
+					"quality_options": [],
+					"resolution_step": 16,
+					"dimension_multiple": 16
+				},
+				"defaults": {
+					"steps": 8,
+					"width": 768,
+					"height": 768,
+					"quality": null,
+					"negative_prompt": "Negative prompt"
+				},
+				"features": {
+					"supports_steps": true,
+					"supports_quality": null,
+					"supports_guidance": false,
+					"supports_negative_prompt": true
+				}
+			}
+		},
+		{
+			"slug": "QwenImageEdit_Plus_NF4",
+			"name": "Qwen-Image-Edit Plus NF4",
+			"inference_types": [
+				"img2img"
+			],
+			"info": {
+				"limits": {
+					"max_side": null,
+					"min_side": null,
+					"max_ratio": null,
+					"max_steps": 50,
+					"max_width": 1024,
+					"min_steps": 1,
+					"min_width": 256,
+					"max_height": 1024,
+					"max_pixels": null,
+					"min_height": 256,
+					"quality_options": [],
+					"max_input_images": 1,
+					"dimension_multiple": null
+				},
+				"defaults": {
+					"steps": 40,
+					"width": 768,
+					"height": 768,
+					"prompt": "Prompt",
+					"quality": null,
+					"negative_prompt": "Negative prompt"
+				},
+				"features": {
+					"supports_steps": true,
+					"supports_quality": null,
+					"supports_guidance": false,
+					"supports_negative_prompt": true,
+					"supports_custom_output_size": false
+				}
+			}
+		},
+		{
+			"slug": "Ltxv_13B_0_9_8_Distilled_FP8",
+			"name": "LTX-Video-0.9.8 13B",
+			"inference_types": [
+				"img2video",
+				"txt2video"
+			],
+			"info": {
+				"limits": {
+					"max_fps": 30,
+					"min_fps": 30,
+					"max_side": null,
+					"min_side": null,
+					"max_ratio": null,
+					"max_steps": 1,
+					"max_width": 768,
+					"min_steps": 1,
+					"min_width": 256,
+					"max_frames": 120,
+					"max_height": 768,
+					"max_pixels": null,
+					"min_frames": 30,
+					"min_height": 256,
+					"max_ref_files": null,
+					"max_ref_audios": null,
+					"max_ref_images": null,
+					"max_ref_videos": null,
+					"dimension_multiple": null,
+					"max_ref_audio_duration": null,
+					"max_ref_video_duration": null,
+					"min_ref_audio_duration": null,
+					"min_ref_video_duration": null
+				},
+				"defaults": {
+					"fps": 30,
+					"steps": 1,
+					"width": 512,
+					"frames": 120,
+					"height": 512,
+					"prompt": "Prompt",
+					"negative_prompt": "Negative prompt"
+				},
+				"features": {
+					"supports_steps": true,
+					"supports_guidance": false,
+					"supports_audio_refs": null,
+					"supports_image_refs": null,
+					"supports_last_frame": true,
+					"supports_video_refs": null,
+					"supports_negative_prompt": true
+				}
+			}
+		},
+		{
+			"slug": "Bge_M3_FP16",
+			"name": "BGE M3",
+			"inference_types": [
+				"txt2embedding"
+			],
+			"info": {
+				"limits": {
+					"max_input_tokens": 8192,
+					"max_total_tokens": 245760
+				}
+			}
+		},
+		{
+			"slug": "Kokoro",
+			"name": "Kokoro",
+			"inference_types": [
+				"txt2audio"
+			],
+			"info": {
+				"limits": {
+					"max_text": 10001,
+					"min_text": 3,
+					"max_speed": 2,
+					"min_speed": 0.5,
+					"output_formats": [
+						"mp3"
+					],
+					"available_ratios": [
+						24000
+					],
+					"max_ref_audio_duration": null,
+					"min_ref_audio_duration": null
+				},
+				"defaults": {
+					"lang": "en-us",
+					"speed": 1,
+					"voice": "af_alloy",
+					"format": "mp3",
+					"sample_rate": 24000
+				},
+				"features": {
+					"supports_voice_clone": false,
+					"supports_custom_voice": true,
+					"supports_voice_design": false
+				}
+			}
+		},
+		{
+			"slug": "Flux1schnell",
+			"name": "FLUX.1 Schnell 12B NF4",
+			"inference_types": [
+				"txt2img"
+			],
+			"info": {
+				"limits": {
+					"max_side": null,
+					"min_side": null,
+					"max_ratio": null,
+					"max_steps": 10,
+					"max_width": 2048,
+					"min_steps": 1,
+					"min_width": 256,
+					"max_height": 2048,
+					"max_pixels": null,
+					"min_height": 256,
+					"quality_options": [],
+					"resolution_step": 128,
+					"dimension_multiple": null
+				},
+				"defaults": {
+					"steps": 4,
+					"width": 768,
+					"height": 768,
+					"quality": null,
+					"negative_prompt": "Negative prompt"
+				},
+				"features": {
+					"supports_steps": true,
+					"supports_quality": null,
+					"supports_guidance": false,
+					"supports_negative_prompt": true
+				}
+			}
+		}
+	],
+	"meta": {
+		"current_page": 1,
+		"last_page": 1,
+		"per_page": 100,
+		"total": 36
+	}
+}

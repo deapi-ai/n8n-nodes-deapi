@@ -6,47 +6,61 @@ import type {
 	IWebhookResponseData,
 	INodeExecutionData,
 	IDataObject,
+	IWebhookDescription,
 } from 'n8n-workflow';
+import { NodeConnectionTypes } from 'n8n-workflow';
 
 import * as image from './actions/image';
 import * as video from './actions/video';
 import * as audio from './actions/audio';
 import * as prompt from './actions/prompt';
+import * as text from './actions/text';
+import * as web from './actions/web';
 import { router } from './actions/router';
+import { loadOptions } from './actions/loadOptions';
 import { verifyWebhookSignature } from './helpers/webhook-verification';
 import { downloadAndPrepareBinaryData } from './helpers/binary-data';
+import { TEXT_RESULT_OPERATIONS, fetchTextResult, parseTextResult } from './helpers/job-result';
+
+/**
+ * The resume webhook of a waiting execution (like n8n's Wait node): deAPI calls it back with the job
+ * result. Nothing is registered on deAPI, so the node has no webhookMethods lifecycle.
+ */
+const RESUME_WEBHOOKS: IWebhookDescription[] = [
+	{
+		name: 'default',
+		httpMethod: 'POST',
+		responseMode: 'onReceived',
+		path: 'webhook',
+		restartWebhook: true,
+	},
+];
 
 export class Deapi implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'deAPI',
 		name: 'deapi',
-		icon: 'file:deapi.svg',
+		icon: { light: 'file:deapi.svg', dark: 'file:deapi.svg' },
 		group: ['transform'],
-		version: 1,
+		// 1.1: Video › Generate and Generate From Audio default to LTX-2.5 (version 1 keeps LTX-2.3)
+		version: [1, 1.1],
+		defaultVersion: 1.1,
 		subtitle: '={{ $parameter["resource"] + ": " + $parameter["operation"] }}',
 		description:
-			'Generate images, videos, transcribe audio and boost prompts using deAPI AI models',
+			'Generate and edit images, videos, speech and music, transcribe audio and video, read text from images, create embeddings, search the web and boost prompts using deAPI AI models',
 		defaults: {
 			name: 'deAPI',
 		},
 		usableAsTool: true,
-		inputs: ['main'],
-		outputs: ['main'],
+		inputs: [NodeConnectionTypes.Main],
+		outputs: [NodeConnectionTypes.Main],
 		credentials: [
 			{
 				name: 'deApi',
 				required: true,
 			},
 		],
-		webhooks: [
-			{
-				name: 'default',
-				httpMethod: 'POST',
-				responseMode: 'onReceived',
-				path: 'webhook',
-				restartWebhook: true,
-			},
-		],
+		webhooks: RESUME_WEBHOOKS,
 		properties: [
 			{
 				displayName: 'Resource',
@@ -55,20 +69,28 @@ export class Deapi implements INodeType {
 				noDataExpression: true,
 				options: [
 					{
+						name: 'Audio',
+						value: 'audio',
+					},
+					{
 						name: 'Image',
 						value: 'image',
+					},
+					{
+						name: 'Prompt',
+						value: 'prompt',
+					},
+					{
+						name: 'Text',
+						value: 'text',
 					},
 					{
 						name: 'Video',
 						value: 'video',
 					},
 					{
-						name: 'Audio',
-						value: 'audio',
-					},
-					{
-						name: 'Prompt',
-						value: 'prompt',
+						name: 'Web',
+						value: 'web',
 					},
 				],
 				default: 'image',
@@ -77,7 +99,13 @@ export class Deapi implements INodeType {
 			...video.description,
 			...audio.description,
 			...prompt.description,
+			...text.description,
+			...web.description,
 		],
+	};
+
+	methods = {
+		loadOptions,
 	};
 
 	async execute(this: IExecuteFunctions) {
@@ -130,6 +158,22 @@ export class Deapi implements INodeType {
 		if (event === 'job.completed') {
 			const data = body.data as IDataObject;
 			const resultUrl = data.result_url as string | undefined;
+
+			// Text results (transcripts, OCR, descriptions, embeddings): put the content into the item
+			const operationKey = `${this.getNodeParameter('resource', '')}:${this.getNodeParameter('operation', '')}`;
+			if (TEXT_RESULT_OPERATIONS.has(operationKey)) {
+				const { raw, binary } = await fetchTextResult(this, data);
+				const response: INodeExecutionData = {
+					json: { ...data, ...parseTextResult(operationKey, raw) },
+					pairedItem: { item: 0 },
+				};
+				if (binary) {
+					response.binary = { data: binary };
+				}
+				return {
+					workflowData: [[response]],
+				};
+			}
 
 			if (resultUrl) {
 				// Download and prepare binary data

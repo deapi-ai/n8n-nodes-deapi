@@ -5,10 +5,15 @@ import {
 	updateDisplayOptions,
 } from 'n8n-workflow';
 
-import type { VideoToTextRequest, VideoFileToTextRequest } from '../../helpers/interfaces';
+import type {
+	TranscriptionFileRequest,
+	TranscriptionUrlRequest,
+} from '../../helpers/interfaces';
 import { apiRequest } from '../../transport';
 import { getBinaryDataFile } from '../../helpers/binary-data';
 import { generateFormdataBody } from '../../helpers/formdata';
+import { TRANSCRIPTION_MODEL } from '../../helpers/constants';
+import { waitForWebhook } from '../../helpers/wait';
 
 const properties: INodeProperties[] = [
 	{
@@ -21,7 +26,8 @@ const properties: INodeProperties[] = [
 			{
 				name: 'Video URL',
 				value: 'url',
-				description: 'Transcribe a video from a URL (YouTube, Twitch, X, Kick supported)',
+				description:
+					'Transcribe a video from a URL (YouTube, X, Twitch, Kick, TikTok, Instagram supported)',
 			},
 			{
 				name: 'Binary File',
@@ -38,7 +44,7 @@ const properties: INodeProperties[] = [
 		required: true,
 		placeholder: 'e.g. https://www.youtube.com/watch?v=jNQXAC9IVRw',
 		description:
-			'URL of the video to transcribe. YouTube, Twitch VODs, X, and Kick videos are supported.',
+			'URL of the video to transcribe. YouTube, X, Twitch VODs, Kick, TikTok and Instagram videos are supported.',
 		default: '',
 		displayOptions: {
 			show: {
@@ -54,7 +60,7 @@ const properties: INodeProperties[] = [
 		default: 'data',
 		placeholder: 'e.g. data',
 		description:
-			'The name of the binary field containing the video file. Supported formats: MP4, MPEG, MOV, AVI, WMV, OGG. Max 10 MB.',
+			'The name of the binary field containing the video file. Supported formats: MP4, MPEG, MOV, AVI, WMV, OGG. Max 50 MB.',
 		displayOptions: {
 			show: {
 				source: ['binary'],
@@ -76,6 +82,24 @@ const properties: INodeProperties[] = [
 		type: 'collection',
 		default: {},
 		options: [
+			{
+				displayName: 'Timestamp Level',
+				name: 'timestampLevel',
+				type: 'options',
+				description:
+					'Granularity of the timestamps when Include Timestamps is on. Word-level timestamps cost more on some models.',
+				options: [
+					{
+						name: 'Segment',
+						value: 'segment',
+					},
+					{
+						name: 'Word',
+						value: 'word',
+					},
+				],
+				default: 'segment',
+			},
 			{
 				displayName: 'Wait Timeout',
 				name: 'waitTimeout',
@@ -106,30 +130,29 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	const includeTimestamps = this.getNodeParameter('includeTimestamps', i) as boolean;
 	const options = this.getNodeParameter('options', i);
 
+	const timestampLevel = includeTimestamps
+		? ((options.timestampLevel as string | undefined) ?? undefined)
+		: undefined;
+
 	const waitTimeout = (options.waitTimeout as number | undefined) ?? 120;
-
-	// Calculate wait time (convert seconds to milliseconds)
-	const waitTill = new Date(Date.now() + waitTimeout * 1000);
-
-	// Put execution to wait FIRST - this registers the waiting webhook
-	await this.putExecutionToWait(waitTill);
-
-	// Construct the webhook URL for deAPI to call back
-	const resumeUrl = this.evaluateExpression('{{ $execution.resumeUrl }}', i) as string;
-	const webhookUrl = `${resumeUrl}/webhook`;
+	const webhookUrl = await waitForWebhook(this, i, waitTimeout);
 
 	if (source === 'url') {
 		// Video URL - use JSON endpoint
 		const videoUrl = this.getNodeParameter('videoUrl', i) as string;
 
-		const body: VideoToTextRequest = {
-			video_url: videoUrl,
+		const body: TranscriptionUrlRequest = {
+			source_url: videoUrl,
+			model: TRANSCRIPTION_MODEL,
 			include_ts: includeTimestamps,
-			model: 'WhisperLargeV3',
+			return_result_in_response: true,
 			webhook_url: webhookUrl,
 		};
+		if (timestampLevel) {
+			body.ts_level = timestampLevel;
+		}
 
-		await apiRequest.call(this, 'POST', '/vid2txt', { body });
+		await apiRequest.call(this, 'POST', '/audio/transcriptions', { body });
 	} else {
 		// Binary file - use multipart form-data endpoint
 		const binaryPropertyName = this.getNodeParameter('binaryPropertyName', i) as string;
@@ -140,21 +163,23 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 			binaryPropertyName,
 		);
 
-		const request: VideoFileToTextRequest = {
-			video: {
+		const request: TranscriptionFileRequest = {
+			source_file: {
 				filename: filename || 'video',
 				contentType,
 				content: fileContent,
 			},
+			model: TRANSCRIPTION_MODEL,
 			include_ts: includeTimestamps,
-			model: 'WhisperLargeV3',
+			ts_level: timestampLevel,
+			return_result_in_response: true,
 			webhook_url: webhookUrl,
 		};
 
 		const boundary = `----n8nFormBoundary${Date.now()}`;
 		const body = generateFormdataBody(boundary, request);
 
-		await apiRequest.call(this, 'POST', '/videofile2txt', {
+		await apiRequest.call(this, 'POST', '/audio/transcriptions', {
 			headers: {
 				'Content-Type': `multipart/form-data; boundary=${boundary}`,
 			},

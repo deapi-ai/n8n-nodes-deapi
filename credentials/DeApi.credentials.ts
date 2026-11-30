@@ -13,7 +13,7 @@ export class DeApi implements ICredentialType {
 
 	documentationUrl = 'https://docs.deapi.ai/quickstart';
 
-	icon: Icon = 'file:deapi.svg';
+	icon: Icon = { light: 'file:deapi.svg', dark: 'file:deapi.svg' };
 
 	properties: INodeProperties[] = [
 		{
@@ -31,10 +31,9 @@ export class DeApi implements ICredentialType {
 			name: 'webhookSecret',
 			type: 'string',
 			typeOptions: { password: true },
-			required: true,
 			default: '',
 			description:
-				'Secret to verify signature from deAPI webhooks. <a href="https://deapi.ai/settings/webhooks" target="_blank">Get your webhook secret</a>',
+				'Secret to verify signature from deAPI webhooks. Needed by operations that wait for a webhook and by the deAPI Trigger; not by the chat model. <a href="https://app.deapi.ai/settings/webhooks" target="_blank">Get your webhook secret</a>',
 		},
 	];
 
@@ -49,8 +48,8 @@ export class DeApi implements ICredentialType {
 
 	test: ICredentialTestRequest = {
 		request: {
-			baseURL: 'https://api.deapi.ai/api/v1/client',
-			url: '/models?per_page=15&page=1',
+			baseURL: 'https://api.deapi.ai/api/v2',
+			url: '/key',
 			headers: {
 				Accept: 'application/json',
 			},

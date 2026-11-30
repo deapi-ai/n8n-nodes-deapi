@@ -4,12 +4,13 @@ export interface FormdataFileValue {
 	content: Buffer;
 }
 
-type FormdataValue = string | number | boolean | FormdataFileValue | null;
+type FormdataValue = string | number | boolean | FormdataFileValue | null | undefined;
 
 /**
  * Generates a multipart/form-data body as a Buffer from a typed request object.
- * String, number, and boolean values become text fields, FormdataFileValue objects become file fields,
- * null values become empty string text fields.
+ * String and number values become text fields, booleans become "1" / "0" (the form encoding the
+ * deAPI validator accepts), FormdataFileValue objects become file fields, null values become empty
+ * string text fields and undefined values are left out.
  *
  * @param boundary - The boundary string to use for multipart/form-data
  * @param request - Object mapping field names to values
@@ -22,6 +23,9 @@ export function generateFormdataBody(
 	const parts: Buffer[] = [];
 
 	for (const [name, value] of Object.entries(request)) {
+		if (value === undefined) {
+			continue;
+		}
 		if (typeof value === 'object' && value !== null) {
 			// File field
 			parts.push(
@@ -35,11 +39,12 @@ export function generateFormdataBody(
 			parts.push(Buffer.from('\r\n'));
 		} else {
 			// Text field (string, number, boolean, null)
+			const text = typeof value === 'boolean' ? (value ? '1' : '0') : (value ?? '');
 			parts.push(
 				Buffer.from(
 					`--${boundary}\r\n` +
 						`Content-Disposition: form-data; name="${name}"\r\n\r\n` +
-						`${value ?? ''}\r\n`,
+						`${text}\r\n`,
 				),
 			);
 		}

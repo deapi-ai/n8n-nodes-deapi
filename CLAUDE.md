@@ -16,7 +16,9 @@ This is an n8n community node package for integrating deAPI (AI model generation
 - `npm run dev` - Start n8n-node development mode
 
 ### Linting
-- `npx eslint nodes/ credentials/` - Run ESLint checks
+- `npm run lint` - Run ESLint checks (n8n community-node rules)
+- `npx @n8n/scan-community-package .` - Run the n8n verification scanner on the built package
+- Run both from a checkout at least two levels below the filesystem root (e.g. `/work/n8n-nodes-deapi`, not `/w`). The community rules look for `package.json` from each file's folder upwards but never check a folder directly below the root, so there they miss it and falsely report `no-credential-reuse` for `deApi` and `no-restricted-imports` for test-only devDependencies such as `jest-mock-extended`.
 
 ### Testing
 - `npm test` - Run Jest tests
@@ -29,15 +31,20 @@ This is an n8n community node package for integrating deAPI (AI model generation
 
 ### Node Types
 
-This package implements two node types:
+This package implements three node types:
 
 1. **Deapi Node** (`nodes/Deapi/Deapi.node.ts`) - Regular execution node
-   - Supports multiple resources: image, video, audio, prompt
+   - Supports multiple resources: image, video, audio, prompt, text
    - Uses a router pattern to delegate to resource-specific operations
 
 2. **DeapiTrigger Node** (`nodes/Deapi/DeapiTrigger.node.ts`) - Webhook trigger node
    - Listens for deAPI job status webhooks (processing, completed, failed)
    - Requires HTTPS webhook URLs
+
+3. **DeapiChatModel** (`nodes/DeapiChatModel/DeapiChatModel.node.ts`) - AI sub-node (chat model)
+   - Built on `@n8n/ai-node-sdk` (`supplyModel`, OpenAI-compatible config), a peer dependency provided by n8n 2.16+
+   - Calls the deAPI OpenAI-compatible API `https://oai.deapi.ai/v1`; the model list comes from `GET /v1/models` (entries with `pricing`)
+   - `maxRetries: 0`: a chat request is billed on every attempt, so it is never retried automatically
 
 ### Resource/Operation Pattern
 
@@ -60,7 +67,7 @@ The `nodes/Deapi/actions/router.ts` file:
 
 All API communication goes through `nodes/Deapi/transport/index.ts`:
 - `apiRequest()` function handles authentication and request formatting
-- Base URL: `https://api.deapi.ai/api/v1/client`
+- Base URL: `https://api.deapi.ai/api/v2` (API v2; v1 is retired). Every request sends `Accept: application/json`
 - Uses n8n's `httpRequestWithAuthentication` helper
 - Credentials referenced by name: `deApi`
 
@@ -197,4 +204,9 @@ This ensures the workflow only proceeds when the generation is actually complete
 - After every build, run the linter to catch any issues
 - Do not use external dependencies in any operation's implementation to satisfy the requirements of the linter
 - Resolution options vary by model and are conditionally displayed using `displayOptions`
-- Every generation operation always waits for completion via webhook - there is no option to skip waiting and get just the request_id
+- Every job-based operation waits for completion via webhook - there is no option to skip waiting and get just the request_id. The exception is Audio > Transcribe in Fast mode (`/audio/transcriptions/sync`, fast transcription for short audio clips), which returns the transcript in the same request. Do not hardcode its limits: the API states them in its 422 messages
+- Model dropdowns use `loadOptionsMethod` (`actions/loadOptions.ts`, `helpers/models.ts`): `GET /models` filtered by inference type, falling back to each operation's exported `MODEL_OPTIONS`. Models not in `MODEL_OPTIONS` get their defaults from the catalogue card at execute time
+- The Web resource (`actions/web/`) is synchronous: no webhook, all items processed, results returned as items with `request_id` and `call_cost`
+- Text results (transcription, OCR, video description, embeddings) are read from `result_url` on `job.completed` (see `helpers/job-result.ts`)
+- The credential's Webhook Secret is optional; `helpers/credentials.ts` (`assertWebhookSecret`) fails early in waiting operations and in the trigger's `create()` when it is empty
+- Multipart booleans are sent as `1` / `0` (the form encoding the API validator accepts)

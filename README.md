@@ -22,7 +22,7 @@ To use this node, you need to configure the following credentials:
 | Field | Description |
 |-------|-------------|
 | **API Key** | Your deAPI API key. Get it from the [deAPI Quickstart Guide](https://docs.deapi.ai/quickstart#2-obtain-your-api-key). |
-| **Webhook Secret** | Secret used to verify webhook signatures. Configure it at [deAPI Webhook Settings](https://deapi.ai/settings/webhooks). |
+| **Webhook Secret** | Secret used to verify webhook signatures. Configure it at [deAPI Webhook Settings](https://app.deapi.ai/settings/webhooks). Optional: only operations that wait for a webhook and the deAPI Trigger need it (they stop with a clear error without it); the chat model, the prompt boosters and Fast transcription do not. |
 
 ## Operations
 
@@ -30,6 +30,8 @@ To use this node, you need to configure the following credentials:
 
 | Operation | Description | Models |
 |-----------|-------------|--------|
+| **Edit** | Change an image as described by a text prompt | FLUX.2 Klein 4B, Qwen-Image-Edit Plus |
+| **Extract Text (OCR)** | Read the text in an image | LightOnOCR-3 4B (and other OCR models in your catalogue) |
 | **Generate** | Generate an image from a text prompt | FLUX.1 Schnell, FLUX.2 Klein 4B, Z-Image Turbo |
 | **Remove Background** | Remove the background from an image | Ben2 |
 | **Upscale** | Increase image resolution by 4x | RealESRGAN x4 |
@@ -38,10 +40,10 @@ To use this node, you need to configure the following credentials:
 
 | Operation | Description | Models |
 |-----------|-------------|--------|
-| **Generate** | Generate a video from text or image(s) | LTX-Video 0.9.8, LTX-2 19B, LTX-2.3 22B |
-| **Generate From Audio** | Generate a video conditioned on an audio file and text prompt | LTX-2 22B |
-| **Replace Person in Video** | Replace a person in a video with a character from a reference image | Wan2.2-Animate 14B |
-| **Transcribe** | Transcribe video to text (YouTube, Twitch, X, Kick URLs or file upload) | Whisper Large V3 |
+| **Describe** | List what happens on screen, with timestamps (URL or file; reads the picture, not the audio) | Marlin 2B |
+| **Generate** | Generate a video from text or image(s) | LTX-2.5 22B (default), LTX-Video 0.9.8, LTX-2.3 22B |
+| **Generate From Audio** | Generate a video conditioned on an audio file and text prompt | LTX-2.5 22B (default), LTX-2.3 22B |
+| **Transcribe** | Transcribe video to text (YouTube, X, Twitch, Kick, TikTok, Instagram URLs or file upload) | Whisper Large V3 (CTranslate2) |
 | **Upscale** | Upscale video resolution using AI super-resolution | RealESRGAN Video, FlashVSR Tiny |
 
 ### Audio
@@ -49,15 +51,73 @@ To use this node, you need to configure the following credentials:
 | Operation | Description | Models |
 |-----------|-------------|--------|
 | **Clone a Voice** | Clone a voice from a reference audio and generate speech | Qwen3 TTS VoiceClone |
+| **Generate Music** | Generate a music track from a description and optional lyrics | ACE-Step 1.5 XL Turbo (and other music models in your catalogue) |
 | **Generate a Speech** | Convert text to speech audio | Kokoro, Chatterbox, Qwen3 TTS Custom Voice, Qwen3 TTS Voice Design |
-| **Transcribe** | Transcribe audio file to text | Whisper Large V3 |
+| **Transcribe** | Transcribe an audio file to text: regular (Asynchronous, any length) or Fast for short audio clips | Whisper Large V3 (CTranslate2), FluidSpeech Pro (Fast) |
 
 ### Prompt
 
 | Operation | Description |
 |-----------|-------------|
-| **Image Prompt Booster** | Optimize a prompt for text-to-image generation |
-| **Video Prompt Booster** | Optimize a prompt for text/image-to-video generation |
+| **Image Prompt Booster** | Optimize a prompt for a text-to-image model (choose the target model) |
+| **Video Prompt Booster** | Optimize a prompt for a text/image-to-video model (choose the target model) |
+
+### Text
+
+| Operation | Description | Models |
+|-----------|-------------|--------|
+| **Create Embeddings** | Turn text (or an array of texts) into embedding vectors | BGE M3 |
+
+### Web
+
+| Operation | Description |
+|-----------|-------------|
+| **Search** | Search the live web; optionally get each result's clean text, the most relevant excerpts and an AI-written summary. Filters: domains, publication dates, country preference |
+| **Get Contents** | Read known pages (one or more URLs) as clean text, excerpts or a summary |
+
+Web operations answer right away (no webhook, no waiting). By default every result becomes its own item; every
+item carries `request_id` and `call_cost`, the USD charged for the whole call. Get Contents keeps each page's
+`status`: pages that could not be read (`not_found`, `timeout`, `blocked`, `unknown` with an optional `reason`, …)
+stay in the output and are not charged. Prices: [deAPI pricing](https://docs.deapi.ai/pricing).
+
+Web search is in limited availability; accounts without access get a 404.
+
+### Model lists
+
+The model dropdowns (image generation and editing, OCR, video generation, speech, music, embeddings) are loaded
+from your account's model catalogue (`GET /api/v2/models`), so new models show up without a node update. When
+the catalogue cannot be read, the node shows its built-in list. For a model the node has no built-in settings
+for, it uses the model's own defaults from the catalogue (size, steps, frames, voice). The prompt boosters keep a
+fixed list of models that have a prompt guide, and Fast transcription uses its own model, which the catalogue
+does not list.
+
+## Chat Model
+
+The package includes a **deAPI Chat Model** sub-node. Connect it to an **AI Agent**, **Basic LLM Chain** or any
+other node that takes a chat model. It uses the deAPI OpenAI-compatible API (`https://oai.deapi.ai/v1`) with the
+same deAPI credential (only the API key is used).
+
+| Parameter | Description |
+|-----------|-------------|
+| **Model** | Loaded from `GET /v1/models` (chat models only). Defaults to `seed-2.0-mini`, the cheapest one |
+| **Maximum Number of Tokens** | Upper limit for the answer (reasoning tokens count toward it) |
+| **Reasoning Effort** | `none`, `minimal`, `low`, `medium`, `high`, `xhigh` (Extra High) or `max`. `none` and `minimal` turn reasoning off. Not every model accepts every value (for example `glm-5.3` takes only `low`, `high` and `max`). Model Default sends nothing |
+| **Sampling Temperature**, **Top P**, **Timeout** | Standard options |
+
+The node never retries a chat request by itself, because deAPI bills every attempt. Streaming, tool calling (for
+agents) and structured output work as with any OpenAI-compatible model. Prices and context sizes per model:
+[deAPI pricing](https://docs.deapi.ai/pricing).
+
+The chat model needs n8n 2.16 or newer (it is built on n8n's AI node SDK).
+
+### Using n8n's built-in OpenAI Chat Model instead
+
+On older n8n versions you can use the built-in **OpenAI Chat Model** node:
+
+1. Create an **OpenAI** credential with your deAPI API key and set **Base URL** to `https://oai.deapi.ai/v1`.
+2. In the OpenAI Chat Model node, pick the model **By ID** and enter a deAPI model, for example `seed-2.0-mini`.
+   The list of chat models and their prices: [deAPI pricing](https://docs.deapi.ai/pricing).
+3. If your n8n version offers a Responses API option, leave it off: deAPI serves Chat Completions only.
 
 ## How It Works
 
@@ -70,10 +130,34 @@ Generation operations (image, video, transcription) use a webhook-based waiting 
 
 This approach ensures efficient resource usage - the workflow doesn't actively poll for results.
 
+Text results come back as JSON fields, and the result file is attached as binary data too:
+
+- Transcription: `transcription` (plain text) and, when available, `language` and `segments` (with timestamps)
+- Extract Text (OCR): `text`
+- Video Describe and Create Embeddings: `result` (the parsed JSON document)
+
+### Fast transcription (short audio clips)
+
+Audio › Transcribe has a **Mode** parameter. **Fast (Short Audio Clips)** is fast transcription for short audio:
+it sends the clip and gets the transcript in the same request, with no webhook and no waiting, and it works
+without HTTPS. Use it for voice notes and commands when you need the text right away; the model detects the
+language itself. It currently takes clips up to 60 s and 16 MiB; the current limits are on
+[docs.deapi.ai](https://docs.deapi.ai). For longer audio use **Asynchronous** (regular transcription, the
+default). When a clip is too long, the node shows the API's message and points to the Asynchronous mode.
+
+The output contains `transcription`, `language`, `duration` (seconds), `price` (USD) and, with timestamps on,
+`ts_level` and `segments` (with `words` at word level).
+
+Fast transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
+
+The node uses the deAPI [API v2](https://docs.deapi.ai/api/v2/overview). See
+[`docs/api-v2-migration.md`](docs/api-v2-migration.md) for what changed from API v1.
+
 ## Compatibility
 
 - Tested with n8n version 2.3.4
-- Webhook-based operations require n8n to be accessible via HTTPS
+- The deAPI Chat Model sub-node needs n8n 2.16 or newer
+- Webhook-based operations require n8n to be accessible via HTTPS (Fast transcription does not)
 
 ## Example Workflow
 

@@ -89,6 +89,28 @@ describe('generateFormdataBody', () => {
 		});
 	});
 
+	describe('booleans and undefined', () => {
+		it('should encode booleans as 1 and 0', () => {
+			const result = generateFormdataBody(boundary, {
+				include_ts: true,
+				diarize: false,
+			}).toString();
+
+			expect(result).toContain('name="include_ts"\r\n\r\n1\r\n');
+			expect(result).toContain('name="diarize"\r\n\r\n0\r\n');
+		});
+
+		it('should leave out undefined values', () => {
+			const result = generateFormdataBody(boundary, {
+				prompt: 'A cat',
+				ts_level: undefined,
+			}).toString();
+
+			expect(result).toContain('name="prompt"');
+			expect(result).not.toContain('ts_level');
+		});
+	});
+
 	describe('null values', () => {
 		it('should convert null to empty string', () => {
 			const result = generateFormdataBody(boundary, {

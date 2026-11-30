@@ -6,15 +6,17 @@ import type {
 	IWebhookFunctions,
 	IWebhookResponseData,
 } from 'n8n-workflow';
+import { NodeConnectionTypes } from 'n8n-workflow';
 
 import { verifyWebhookSignature } from './helpers/webhook-verification';
 import { downloadAndPrepareBinaryData } from './helpers/binary-data';
+import { assertWebhookSecret } from './helpers/credentials';
 
 export class DeapiTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'deAPI Trigger',
 		name: 'deapiTrigger',
-		icon: 'file:deapi.svg',
+		icon: { light: 'file:deapi.svg', dark: 'file:deapi.svg' },
 		group: ['trigger'],
 		version: 1,
 		description: 'Triggers workflows based on the status of the generation job from deAPI.',
@@ -30,7 +32,7 @@ export class DeapiTrigger implements INodeType {
 			},
 		],
 		inputs: [],
-		outputs: ['main'],
+		outputs: [NodeConnectionTypes.Main],
 		webhooks: [
 			{
 				name: 'default',
@@ -90,6 +92,9 @@ export class DeapiTrigger implements INodeType {
 			},
 
 			async create(this: IHookFunctions): Promise<boolean> {
+				// The trigger verifies every event with the Webhook Secret, so it cannot run without it
+				await assertWebhookSecret(this);
+
 				// Get the webhook URL that n8n generates for this workflow
 				const webhookUrl = this.getNodeWebhookUrl('default');
 
@@ -101,7 +106,7 @@ export class DeapiTrigger implements INodeType {
 				this.logger.info(
 					`[deAPI] Configure this webhook URL in your deAPI dashboard: ${webhookUrl}`,
 				);
-				this.logger.info(`[deAPI] Visit: https://deapi.ai/settings/webhooks`);
+				this.logger.info(`[deAPI] Visit: https://app.deapi.ai/settings/webhooks`);
 
 				return true;
 			},

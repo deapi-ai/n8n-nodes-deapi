@@ -1,8 +1,30 @@
-import type { INodeProperties, IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
+import type {
+	INodeProperties,
+	INodePropertyOptions,
+	IExecuteFunctions,
+	INodeExecutionData,
+} from 'n8n-workflow';
 import { NodeOperationError, updateDisplayOptions } from 'n8n-workflow';
 
 import type { TextToImageRequest } from '../../helpers/interfaces';
 import { apiRequest } from '../../transport';
+import { cardFeature, cardNumber, cardString, findModelCard } from '../../helpers/models';
+
+/** Built-in model list: shown when the catalogue (GET /models) cannot be read. */
+export const MODEL_OPTIONS: INodePropertyOptions[] = [
+	{
+		name: 'Z-Image-Turbo INT8',
+		value: 'ZImageTurbo_INT8',
+	},
+	{
+		name: 'Flux.1 Schnell',
+		value: 'Flux1schnell',
+	},
+	{
+		name: 'FLUX.2 Klein 4B BF16',
+		value: 'Flux_2_Klein_4B_BF16',
+	},
+];
 
 const properties: INodeProperties[] = [
 	{
@@ -18,26 +40,16 @@ const properties: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Model',
+		displayName: 'Model Name or ID',
 		name: 'model',
 		type: 'options',
-		description: 'The model to use for image generation',
+		description:
+			'The model to use for image generation. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		typeOptions: {
+			loadOptionsMethod: 'getImageGenerationModels',
+		},
 		default: 'Flux_2_Klein_4B_BF16',
 		required: true,
-		options: [
-			{
-				name: 'Z-Image-Turbo INT8',
-				value: 'ZImageTurbo_INT8',
-			},
-			{
-				name: 'Flux.1 Schnell',
-				value: 'Flux1schnell',
-			},
-			{
-				name: 'FLUX.2 Klein 4B BF16',
-				value: 'Flux_2_Klein_4B_BF16',
-			},
-		],
 	},
 	{
 		displayName: 'Ratio',
@@ -486,6 +498,27 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		}
 	}
 
+	// A model the node has no built-in settings for (new in the catalogue): use the model's defaults
+	let quality: string | undefined;
+	if (!MODEL_OPTIONS.some((option) => option.value === model)) {
+		const card = await findModelCard(this, ['txt2img'], model);
+		if (size == null) {
+			width = cardNumber(card, 'defaults', 'width') ?? width;
+			height = cardNumber(card, 'defaults', 'height') ?? height;
+		}
+		// Models that take no steps (supports_steps: false) get none
+		steps =
+			cardFeature(card, 'supports_steps') === false
+				? undefined
+				: (steps ??
+					cardNumber(card, 'defaults', 'steps') ??
+					cardNumber(card, 'limits', 'min_steps'));
+		// Models with quality tiers get their default tier
+		if (cardFeature(card, 'supports_quality')) {
+			quality = cardString(card, 'quality');
+		}
+	}
+
 	// Seed
 	let seed = options.seed as number | undefined;
 	if (seed == null || seed === -1) {
@@ -516,9 +549,12 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		seed: seed,
 		webhook_url: webhookUrl,
 	};
+	if (quality) {
+		body.quality = quality;
+	}
 
 	// Submit the request to deAPI
-	await apiRequest.call(this, 'POST', '/txt2img', { body });
+	await apiRequest.call(this, 'POST', '/images/generations', { body });
 
 	// Return the current input data
 	// When the webhook is called, the webhook() method will provide the actual output

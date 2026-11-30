@@ -1,4 +1,3 @@
-/* eslint-disable @n8n/community-nodes/no-restricted-imports */
 import { mockDeep } from 'jest-mock-extended';
 import type { IExecuteFunctions } from 'n8n-workflow';
 
@@ -6,10 +5,19 @@ import * as image from './image';
 import * as video from './video';
 import * as audio from './audio';
 import * as prompt from './prompt';
+import * as text from './text';
+import * as web from './web';
 import { router } from './router';
 
 describe('Deapi router', () => {
 	const mockExecuteFunctions = mockDeep<IExecuteFunctions>();
+	const mockImageEdit = jest.spyOn(image.edit, 'execute');
+	const mockImageOcr = jest.spyOn(image.ocr, 'execute');
+	const mockVideoDescribe = jest.spyOn(video.describe, 'execute');
+	const mockAudioGenerateMusic = jest.spyOn(audio.generateMusic, 'execute');
+	const mockTextEmbed = jest.spyOn(text.embed, 'execute');
+	const mockWebSearch = jest.spyOn(web.search, 'execute');
+	const mockWebGetContents = jest.spyOn(web.getContents, 'execute');
 	const mockImageGenerate = jest.spyOn(image.generate, 'execute');
 	const mockImageRemoveBackground = jest.spyOn(image.removeBackground, 'execute');
 	const mockImageUpscale = jest.spyOn(image.upscale, 'execute');
@@ -25,6 +33,13 @@ describe('Deapi router', () => {
 	const mockPromptBoostVideo = jest.spyOn(prompt.boostVideo, 'execute');
 
 	const operationMocks = [
+		[mockImageEdit, 'image', 'edit'],
+		[mockImageOcr, 'image', 'ocr'],
+		[mockVideoDescribe, 'video', 'describe'],
+		[mockAudioGenerateMusic, 'audio', 'generateMusic'],
+		[mockTextEmbed, 'text', 'embed'],
+		[mockWebSearch, 'web', 'search'],
+		[mockWebGetContents, 'web', 'getContents'],
 		[mockImageGenerate, 'image', 'generate'],
 		[mockImageRemoveBackground, 'image', 'removeBackground'],
 		[mockImageUpscale, 'image', 'upscale'],
@@ -42,6 +57,10 @@ describe('Deapi router', () => {
 
 	beforeEach(() => {
 		jest.clearAllMocks();
+		mockExecuteFunctions.getCredentials.mockResolvedValue({
+			apiKey: 'key',
+			webhookSecret: 'secret',
+		});
 	});
 
 	it.each(operationMocks)('should call the correct method', async (mock, resource, operation) => {
@@ -112,6 +131,101 @@ describe('Deapi router', () => {
 
 		expect(mockImageGenerate).toHaveBeenCalledTimes(1);
 		expect(result).toEqual([[{ json: { response: 'foo' } }]]);
+	});
+
+	it('should process every item for synchronous transcription', async () => {
+		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) => {
+			if (parameter === 'resource') return 'audio';
+			if (parameter === 'transcriptionMode') return 'sync';
+			return 'transcribe';
+		});
+		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }, { json: {} }]);
+		mockAudioTranscribe.mockResolvedValueOnce([{ json: { transcription: 'one' } }]);
+		mockAudioTranscribe.mockResolvedValueOnce([{ json: { transcription: 'two' } }]);
+
+		const result = await router.call(mockExecuteFunctions);
+
+		expect(mockAudioTranscribe).toHaveBeenCalledTimes(2);
+		expect(result).toEqual([
+			[{ json: { transcription: 'one' } }, { json: { transcription: 'two' } }],
+		]);
+	});
+
+	it('should process only the first item for asynchronous transcription', async () => {
+		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) => {
+			if (parameter === 'resource') return 'audio';
+			if (parameter === 'transcriptionMode') return 'async';
+			return 'transcribe';
+		});
+		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }, { json: {} }]);
+		mockAudioTranscribe.mockResolvedValueOnce([{ json: {} }]);
+
+		await router.call(mockExecuteFunctions);
+
+		expect(mockAudioTranscribe).toHaveBeenCalledTimes(1);
+	});
+
+	it('should stop a saved Video › Replace workflow with a clear message', async () => {
+		mockVideoReplace.mockRestore();
+		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) =>
+			parameter === 'resource' ? 'video' : 'replace',
+		);
+		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }]);
+		mockExecuteFunctions.continueOnFail.mockReturnValue(false);
+
+		await expect(router.call(mockExecuteFunctions)).rejects.toThrow(
+			'Video replace was retired by deAPI; use video animation with reference images/videos — see https://docs.deapi.ai',
+		);
+		expect(mockExecuteFunctions.putExecutionToWait).not.toHaveBeenCalled();
+		expect(mockExecuteFunctions.helpers.httpRequestWithAuthentication).not.toHaveBeenCalled();
+	});
+
+	it('should not offer Video › Replace any more', () => {
+		const operation = video.description.find(
+			(property) => property.name === 'operation' && property.displayOptions?.show?.resource?.includes('video'),
+		);
+		const values = ((operation?.options ?? []) as Array<{ value: string }>).map((o) => o.value);
+
+		expect(values).toContain('generate');
+		expect(values).not.toContain('replace');
+		expect(video.replace.description).toEqual([]);
+	});
+
+	it('should fail early in a waiting operation when the Webhook Secret is empty', async () => {
+		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) =>
+			parameter === 'resource' ? 'image' : 'generate',
+		);
+		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }]);
+		mockExecuteFunctions.getCredentials.mockResolvedValue({ apiKey: 'key', webhookSecret: '' });
+
+		await expect(router.call(mockExecuteFunctions)).rejects.toThrow(
+			'The deAPI credential has no Webhook Secret.',
+		);
+		expect(mockImageGenerate).not.toHaveBeenCalled();
+	});
+
+	it('should not need the Webhook Secret for operations that answer right away', async () => {
+		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) =>
+			parameter === 'resource' ? 'prompt' : 'boostImage',
+		);
+		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }]);
+		mockExecuteFunctions.getCredentials.mockResolvedValue({ apiKey: 'key' });
+		mockPromptBoostImage.mockResolvedValueOnce([{ json: { prompt: 'p' } }]);
+
+		await expect(router.call(mockExecuteFunctions)).resolves.toEqual([[{ json: { prompt: 'p' } }]]);
+	});
+
+	it('should process every item for web operations (synchronous)', async () => {
+		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) =>
+			parameter === 'resource' ? 'web' : 'search',
+		);
+		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }, { json: {} }]);
+		mockWebSearch.mockResolvedValue([{ json: { url: 'https://a.example' } }]);
+
+		const result = await router.call(mockExecuteFunctions);
+
+		expect(mockWebSearch).toHaveBeenCalledTimes(2);
+		expect(result[0]).toHaveLength(2);
 	});
 
 	it('should continue on fail', async () => {

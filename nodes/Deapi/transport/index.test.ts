@@ -1,13 +1,23 @@
-/* eslint-disable @n8n/community-nodes/no-restricted-imports */
-import type { IExecuteFunctions } from 'n8n-workflow';
+import type { IExecuteFunctions, INode } from 'n8n-workflow';
+import { NodeApiError } from 'n8n-workflow';
 import { mockDeep } from 'jest-mock-extended';
 import { apiRequest } from './index';
+
+const node: INode = {
+	id: '1',
+	name: 'deAPI',
+	type: 'n8n-nodes-deapi.deapi',
+	typeVersion: 1,
+	position: [0, 0],
+	parameters: {},
+};
 
 describe('deAPI transport', () => {
 	const executeFunctionsMock = mockDeep<IExecuteFunctions>();
 
 	beforeEach(() => {
 		jest.clearAllMocks();
+		executeFunctionsMock.getNode.mockReturnValue(node);
 	});
 
 	it('should call httpRequestWithAuthentication with correct parameters', async () => {
@@ -22,7 +32,8 @@ describe('deAPI transport', () => {
 			'deApi',
 			{
 				method: 'GET',
-				url: 'https://api.deapi.ai/api/v1/client/models',
+				url: 'https://api.deapi.ai/api/v2/models',
+				headers: { Accept: 'application/json' },
 				json: true,
 				qs: {
 					per_page: 15,
@@ -45,6 +56,7 @@ describe('deAPI transport', () => {
 			{
 				method: 'GET',
 				url: 'https://example.com/override',
+				headers: { Accept: 'application/json' },
 				json: true,
 				returnFullResponse: true,
 			},
@@ -63,8 +75,9 @@ describe('deAPI transport', () => {
 			'deApi',
 			{
 				method: 'POST',
-				url: 'https://api.deapi.ai/api/v1/client/jobs',
+				url: 'https://api.deapi.ai/api/v2/jobs',
 				json: true,
+				headers: { Accept: 'application/json' },
 				body: {
 					prompt: 'A beautiful sunset',
 					model: 'flux-dev',
@@ -85,9 +98,10 @@ describe('deAPI transport', () => {
 			'deApi',
 			{
 				method: 'POST',
-				url: 'https://api.deapi.ai/api/v1/client/jobs',
+				url: 'https://api.deapi.ai/api/v2/jobs',
 				json: true,
 				headers: {
+					Accept: 'application/json',
 					'Content-Type': 'multipart/form-data',
 					'X-Custom': 'value',
 				},
@@ -101,17 +115,27 @@ describe('deAPI transport', () => {
 		executeFunctionsMock.helpers.httpRequestWithAuthentication.mockRejectedValue(rateLimitError);
 
 		await expect(apiRequest.call(executeFunctionsMock, 'GET', '/models')).rejects.toThrow(
-			'Rate limit exceeded. Upgrade to Premium at https://deapi.ai/billing to remove daily caps.',
+			'Rate limit exceeded. Upgrade to Premium at https://app.deapi.ai/billing to remove daily caps.',
 		);
 	});
 
-	it('should re-throw non-429 errors unchanged', async () => {
-		const serverError = new Error('Internal Server Error') as Error & { httpCode: string };
-		serverError.httpCode = '500';
+	it('should re-throw node API errors unchanged', async () => {
+		const serverError = new NodeApiError(node, { message: 'Internal Server Error' }, {
+			message: 'Internal Server Error',
+			httpCode: '500',
+		});
 		executeFunctionsMock.helpers.httpRequestWithAuthentication.mockRejectedValue(serverError);
 
-		await expect(apiRequest.call(executeFunctionsMock, 'GET', '/models')).rejects.toThrow(
-			'Internal Server Error',
+		await expect(apiRequest.call(executeFunctionsMock, 'GET', '/models')).rejects.toBe(serverError);
+	});
+
+	it('should wrap other errors in a NodeApiError', async () => {
+		executeFunctionsMock.helpers.httpRequestWithAuthentication.mockRejectedValue(
+			new Error('socket hang up'),
+		);
+
+		await expect(apiRequest.call(executeFunctionsMock, 'GET', '/models')).rejects.toBeInstanceOf(
+			NodeApiError,
 		);
 	});
 });
