@@ -210,3 +210,6 @@ This ensures the workflow only proceeds when the generation is actually complete
 - Text results (transcription, OCR, video description, embeddings) are read from `result_url` on `job.completed` (see `helpers/job-result.ts`)
 - The credential's Webhook Secret is optional; `helpers/credentials.ts` (`assertWebhookSecret`) fails early in waiting operations and in the trigger's `create()` when it is empty
 - Multipart booleans are sent as `1` / `0` (the form encoding the API validator accepts)
+- A waiting operation resumes with one webhook, so it takes one input item per run: `router.ts` throws a `NodeOperationError` for more than one item (never drop items silently). Synchronous operations process every item
+- Codex (node categories, docs links) lives only in the `*.node.json` files, not in `description.codex` (n8n prefers the in-code codex and ignores the file). `tsconfig.json` includes `nodes/**/*.json` so the build ships them; `npm pack --dry-run` must list all three. Categories must come from the n8n codex docs list (no `AI`), and `subcategories` are not allowed by the verification
+- Errors: `message` says what happened, `description` how to fix it; no exclamation marks

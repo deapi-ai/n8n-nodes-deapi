@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-deapi",
-	"version": "0.5.0",
+	"version": "0.5.1",
 	"description": "n8n community node for deAPI - AI image, video and music generation, transcription, OCR, embeddings, prompt boosting and a chat model for AI agents",
 	"license": "MIT",
 	"homepage": "https://deapi.ai/",
@@ -51,6 +51,7 @@
 	"n8n": {
 		"n8nNodesApiVersion": 1,
 		"aiNodeSdkVersion": 1,
+		"strict": true,
 		"credentials": [
 			"dist/credentials/DeApi.credentials.js"
 		],

@@ -43,10 +43,16 @@ export class DeapiTrigger implements INodeType {
 		],
 		properties: [
 			{
+				displayName:
+					'deAPI sends job events to the webhook URL set in your deAPI account. Copy the Production URL from Webhook URLs above and add it at <a href="https://app.deapi.ai/settings/webhooks" target="_blank">deAPI webhook settings</a>.',
+				name: 'webhookNotice',
+				type: 'notice',
+				default: '',
+			},
+			{
 				displayName: 'Trigger On',
 				name: 'events',
 				type: 'multiOptions',
-				description: 'Select the events to trigger the workflow',
 				required: true,
 				default: ['jobCompleted'],
 				options: [

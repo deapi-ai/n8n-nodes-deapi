@@ -32,7 +32,7 @@ export const description: INodeProperties[] = [
 			{
 				name: 'Generate From Audio',
 				value: 'generateFromAudio',
-				action: 'Generate from audio',
+				action: 'Generate video from audio',
 				description: 'Generates a video conditioned on an audio file and text prompt',
 			},
 			{

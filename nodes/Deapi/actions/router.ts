@@ -42,14 +42,15 @@ export async function router(this: IExecuteFunctions) {
 			execute = web[deApiTypeData.operation].execute;
 			break;
 		default:
-			throw new NodeOperationError(
-				this.getNode(),
-				`The operation "${operation}" is not supported!`,
-			);
+			throw new NodeOperationError(this.getNode(), `The resource "${resource}" is not supported`, {
+				description:
+					'Select a resource from the list. If the workflow comes from a newer version of n8n-nodes-deapi, update the package.',
+			});
 	}
 
 	// Operations that use putExecutionToWait can only process one item per execution,
 	// because each execution supports only a single webhook callback to resume.
+	// More than one input item is an error, so that no item is dropped silently.
 	const waitingOperations = new Set([
 		'image:edit',
 		'image:generate',
@@ -73,14 +74,23 @@ export async function router(this: IExecuteFunctions) {
 		operation === 'transcribe' &&
 		this.getNodeParameter('transcriptionMode', 0, 'async') === 'sync';
 	const isWaiting = waitingOperations.has(`${resource}:${operation}`) && !isSyncTranscription;
-	const itemCount = isWaiting ? 1 : items.length;
 
-	// Waiting operations verify the deAPI callback with the credential's Webhook Secret
 	if (isWaiting) {
+		if (items.length > 1) {
+			throw new NodeOperationError(
+				this.getNode(),
+				`This operation handles one item per run, but it received ${items.length} items`,
+				{
+					description:
+						'The node waits for a single deAPI webhook before the workflow continues, so it can take only one input item. To process several items, put a Loop Over Items node with Batch Size 1 in front of it.',
+				},
+			);
+		}
+		// Waiting operations verify the deAPI callback with the credential's Webhook Secret
 		await assertWebhookSecret(this);
 	}
 
-	for (let i = 0; i < itemCount; i++) {
+	for (let i = 0; i < items.length; i++) {
 		try {
 			const responseData = await execute.call(this, i);
 			returnData.push(...responseData);

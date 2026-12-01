@@ -21,6 +21,6 @@
 		"skipLibCheck": true,
 		"outDir": "./dist/"
 	},
-	"include": ["credentials/**/*", "nodes/**/*", "package.json", "index.ts"],
+	"include": ["credentials/**/*", "nodes/**/*", "nodes/**/*.json", "package.json", "index.ts"],
 	"exclude": ["**/*.test.ts"]
 }

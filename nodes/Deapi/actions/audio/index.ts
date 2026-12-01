@@ -29,13 +29,13 @@ export const description: INodeProperties[] = [
 			{
 				name: 'Generate a Speech',
 				value: 'generateSpeech',
-				action: 'Generate a speech',
+				action: 'Generate speech',
 				description: 'Converts text to speech audio',
 			},
 			{
 				name: 'Transcribe',
 				value: 'transcribe',
-				action: 'Transcribe an audio',
+				action: 'Transcribe audio',
 				description: 'Transcribes an audio file to text',
 			},
 		],

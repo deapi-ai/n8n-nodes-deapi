@@ -130,6 +130,11 @@ Generation operations (image, video, transcription) use a webhook-based waiting 
 
 This approach ensures efficient resource usage - the workflow doesn't actively poll for results.
 
+A waiting execution resumes with a single deAPI webhook, so an operation that waits takes **one input item per
+run**. With more than one item it stops with an error before sending anything. To process several items, put a
+**Loop Over Items** node with Batch Size 1 in front of it. Operations that answer right away (Web, the prompt
+boosters, Fast transcription) process every item.
+
 Text results come back as JSON fields, and the result file is attached as binary data too:
 
 - Transcription: `transcription` (plain text) and, when available, `language` and `segments` (with timestamps)
@@ -141,33 +146,43 @@ Text results come back as JSON fields, and the result file is attached as binary
 Audio › Transcribe has a **Mode** parameter. **Fast (Short Audio Clips)** is fast transcription for short audio:
 it sends the clip and gets the transcript in the same request, with no webhook and no waiting, and it works
 without HTTPS. Use it for voice notes and commands when you need the text right away; the model detects the
-language itself. It currently takes clips up to 60 s and 16 MiB; the current limits are on
-[docs.deapi.ai](https://docs.deapi.ai). For longer audio use **Asynchronous** (regular transcription, the
-default). When a clip is too long, the node shows the API's message and points to the Asynchronous mode.
+language itself. The limits on clip length and size are on [docs.deapi.ai](https://docs.deapi.ai). For longer
+audio use **Asynchronous** (regular transcription, the default). When a clip is too long, the node shows the API's message and points to the Asynchronous mode.
 
 The output contains `transcription`, `language`, `duration` (seconds), `price` (USD) and, with timestamps on,
 `ts_level` and `segments` (with `words` at word level).
 
-Fast transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.
+If Fast transcription is not available for a request (HTTP 404, or 422 on `model`), the node says so and points to
+the Asynchronous mode.
 
 The node uses the deAPI [API v2](https://docs.deapi.ai/api/v2/overview). See
 [`docs/api-v2-migration.md`](docs/api-v2-migration.md) for what changed from API v1.
 
 ## Compatibility
 
-- Tested with n8n version 2.3.4
+- Tested with n8n version 2.50.3
 - The deAPI Chat Model sub-node needs n8n 2.16 or newer
 - Webhook-based operations require n8n to be accessible via HTTPS (Fast transcription does not)
 
-## Example Workflow
+## Example Workflows
 
-An example n8n workflow demonstrating all available operations is included in [`examples/deAPI_guide.json`](examples/deAPI_guide.json). Import it into your n8n instance to get started quickly:
+Two example workflows are included in [`examples/`](examples/):
 
-1. Download [`deAPI_guide.json`](https://raw.githubusercontent.com/deapi-ai/n8n-nodes-deapi/main/examples/deAPI_guide.json) from the GitHub repository
-2. In n8n, go to **Workflows** > **Import from File**
-3. Select the downloaded `deAPI_guide.json`
-4. Set up your deAPI credentials (API Key + Webhook Secret)
-5. Explore the example nodes and sticky notes for usage instructions
+- [`deAPI_web_chat.json`](https://raw.githubusercontent.com/deapi-ai/n8n-nodes-deapi/main/examples/deAPI_web_chat.json):
+  Web search summarized by the deAPI Chat Model in a Basic LLM Chain, Web › Get Contents and Fast transcription.
+  None of these waits for a webhook, so the API key is enough.
+- [`deAPI_guide.json`](https://raw.githubusercontent.com/deapi-ai/n8n-nodes-deapi/main/examples/deAPI_guide.json):
+  a selection of media operations (image, video, audio and prompt boosters) and the deAPI Trigger, built before version
+  0.5.0. Its deAPI nodes are at node version 1, so its video nodes keep LTX-2.3 as the default model; nodes you
+  add now get version 1.1 (LTX-2.5). Operations added later (Web, Fast transcription, the Chat Model, Text ›
+  Create Embeddings) are not in it.
+
+To use one:
+
+1. Download the file from the GitHub repository
+2. In n8n, go to **Workflows** > **Import from File** and select it
+3. Set up your deAPI credential (API Key, plus the Webhook Secret for operations that wait for a webhook)
+4. Explore the example nodes and sticky notes for usage instructions
 
 ## Resources
 

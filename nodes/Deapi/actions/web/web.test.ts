@@ -206,9 +206,10 @@ describe('Web › Get Contents', () => {
 			{ urls: 'https://a.example', includeText: false, options: {} },
 			contentsResponse,
 		);
-		await expect(web.getContents.execute.call(nothing, 0)).rejects.toThrow(
-			'Turn on at least one of Include Text, Include Excerpts or Include Summary',
-		);
+		await expect(web.getContents.execute.call(nothing, 0)).rejects.toMatchObject({
+			message: 'No page content selected',
+			description: 'Turn on at least one of Include Text, Include Excerpts or Include Summary.',
+		});
 		expect(nothing.helpers.httpRequestWithAuthentication).not.toHaveBeenCalled();
 	});
 });

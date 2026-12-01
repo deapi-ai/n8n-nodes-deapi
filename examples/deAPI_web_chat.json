@@ -1,0 +1,130 @@
+{
+	"name": "deAPI: web search, chat model and fast transcription",
+	"nodes": [
+		{
+			"id": "8f0c2a1e-0d4b-4c39-9a51-0b6c6f3f0a01",
+			"name": "Sticky Note",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [-260, -260],
+			"parameters": {
+				"content": "# deAPI: web search, chat model and fast transcription\n1. Create a deAPI credential with your API key. None of these nodes waits for a webhook, so the Webhook Secret and an HTTPS n8n URL are not needed here.\n2. The deAPI Chat Model needs n8n 2.16 or newer.\n3. For Fast transcription, put a short audio clip at the path in **Read audio** (or change the path).\n4. Click **Execute workflow**.",
+				"height": 260,
+				"width": 520,
+				"color": 4
+			}
+		},
+		{
+			"id": "8f0c2a1e-0d4b-4c39-9a51-0b6c6f3f0a02",
+			"name": "Start",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [0, 200],
+			"parameters": {}
+		},
+		{
+			"id": "8f0c2a1e-0d4b-4c39-9a51-0b6c6f3f0a03",
+			"name": "Search the web",
+			"type": "n8n-nodes-deapi.deapi",
+			"typeVersion": 1.1,
+			"position": [260, 60],
+			"parameters": {
+				"resource": "web",
+				"operation": "search",
+				"query": "open-source workflow automation tools",
+				"mode": "quick",
+				"maxResults": 5,
+				"outputMode": "single",
+				"options": {
+					"includeExcerpts": true
+				}
+			}
+		},
+		{
+			"id": "8f0c2a1e-0d4b-4c39-9a51-0b6c6f3f0a04",
+			"name": "Summarize results",
+			"type": "@n8n/n8n-nodes-langchain.chainLlm",
+			"typeVersion": 1.7,
+			"position": [520, 60],
+			"parameters": {
+				"promptType": "define",
+				"text": "=Summarize these search results in five short bullet points. End each bullet point with its URL.\n\n{{ JSON.stringify($json.results) }}"
+			}
+		},
+		{
+			"id": "8f0c2a1e-0d4b-4c39-9a51-0b6c6f3f0a05",
+			"name": "deAPI Chat Model",
+			"type": "n8n-nodes-deapi.deapiChatModel",
+			"typeVersion": 1,
+			"position": [520, 280],
+			"parameters": {
+				"model": "seed-2.0-mini",
+				"options": {}
+			}
+		},
+		{
+			"id": "8f0c2a1e-0d4b-4c39-9a51-0b6c6f3f0a06",
+			"name": "Get page contents",
+			"type": "n8n-nodes-deapi.deapi",
+			"typeVersion": 1.1,
+			"position": [260, 460],
+			"parameters": {
+				"resource": "web",
+				"operation": "getContents",
+				"urls": "https://n8n.io\nhttps://deapi.ai",
+				"includeText": false,
+				"includeSummary": true,
+				"outputMode": "perResult",
+				"options": {}
+			}
+		},
+		{
+			"id": "8f0c2a1e-0d4b-4c39-9a51-0b6c6f3f0a07",
+			"name": "Read audio",
+			"type": "n8n-nodes-base.readWriteFile",
+			"typeVersion": 1.1,
+			"position": [260, 680],
+			"parameters": {
+				"fileSelector": "/home/node/.n8n-files/audio.mp3",
+				"options": {}
+			}
+		},
+		{
+			"id": "8f0c2a1e-0d4b-4c39-9a51-0b6c6f3f0a08",
+			"name": "Transcribe (Fast)",
+			"type": "n8n-nodes-deapi.deapi",
+			"typeVersion": 1.1,
+			"position": [520, 680],
+			"parameters": {
+				"resource": "audio",
+				"operation": "transcribe",
+				"transcriptionMode": "sync",
+				"binaryPropertyName": "data",
+				"options": {}
+			}
+		}
+	],
+	"connections": {
+		"Start": {
+			"main": [
+				[
+					{ "node": "Search the web", "type": "main", "index": 0 },
+					{ "node": "Get page contents", "type": "main", "index": 0 },
+					{ "node": "Read audio", "type": "main", "index": 0 }
+				]
+			]
+		},
+		"Search the web": {
+			"main": [[{ "node": "Summarize results", "type": "main", "index": 0 }]]
+		},
+		"deAPI Chat Model": {
+			"ai_languageModel": [[{ "node": "Summarize results", "type": "ai_languageModel", "index": 0 }]]
+		},
+		"Read audio": {
+			"main": [[{ "node": "Transcribe (Fast)", "type": "main", "index": 0 }]]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	}
+}

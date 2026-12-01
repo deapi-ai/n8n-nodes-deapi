@@ -49,8 +49,9 @@ export async function apiRequest(
 		const nodeError = toNodeError(this.getNode(), error);
 		const httpCode = error?.httpCode ?? ('httpCode' in nodeError ? nodeError.httpCode : undefined);
 		if (String(httpCode) === '429') {
-			nodeError.message =
-				'Rate limit exceeded. Upgrade to Premium at https://app.deapi.ai/billing to remove daily caps.';
+			nodeError.message = 'deAPI rate limit reached';
+			nodeError.description =
+				'Wait and run the workflow again, or upgrade to Premium at https://app.deapi.ai/billing to remove daily caps.';
 		}
 		throw nodeError;
 	}

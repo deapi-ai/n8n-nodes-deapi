@@ -36,7 +36,7 @@ export const description: INodeProperties[] = [
 			{
 				name: 'Remove Background',
 				value: 'removeBackground',
-				action: 'Remove background',
+				action: 'Remove image background',
 				description: 'Remove the background from an image',
 			},
 			{

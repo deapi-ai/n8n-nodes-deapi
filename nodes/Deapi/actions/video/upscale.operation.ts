@@ -81,7 +81,7 @@ const properties: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Binary Field Name for Video',
+		displayName: 'Input Data Field Name for Video',
 		name: 'videoBinaryProperty',
 		type: 'string',
 		required: true,

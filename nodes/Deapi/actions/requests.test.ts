@@ -181,9 +181,10 @@ describe('API v2 requests', () => {
 		it('should explain a 404 (no access to fast transcription)', async () => {
 			const ctx = createContext(fastParams, fullResponse(404, { message: 'Not Found' }));
 
-			await expect(audio.transcribe.execute.call(ctx, 0)).rejects.toThrow(
-				'Fast transcription is not available for this account. Use the Asynchronous mode.',
-			);
+			await expect(audio.transcribe.execute.call(ctx, 0)).rejects.toMatchObject({
+				message: 'Fast transcription is not available for this request',
+				description: expect.stringContaining('Use the Asynchronous mode.'),
+			});
 		});
 
 		it('should pass the API message for a rejected file through, with the hint', async () => {
@@ -660,7 +661,9 @@ describe('LTX video models', () => {
 		it('new nodes are created at version 1.1', () => {
 			const description = new Deapi().description;
 			expect(description.version).toEqual([1, 1.1]);
-			expect(description.defaultVersion).toBe(1.1);
+			// Light versioning: without defaultVersion the editor uses the highest listed version
+			expect(description.defaultVersion).toBeUndefined();
+			expect(Math.max(...(description.version as number[]))).toBe(1.1);
 		});
 
 		it('lists LTX-2.5 first and keeps LTX-2.3 in both operations', () => {
