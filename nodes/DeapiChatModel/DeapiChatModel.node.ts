@@ -118,7 +118,7 @@ export class DeapiChatModel implements INodeType {
 						name: 'reasoningEffort',
 						default: 'default',
 						description:
-							'How much the model reasons before answering. None and Minimal turn reasoning off; more effort costs more output tokens. Not every model accepts every value (e.g. glm-5.3: low/high/max).',
+							'How much the model reasons before answering. None turns reasoning off on most models; more effort costs more output tokens. Not every model accepts every value (e.g. glm-5.3: low/high/max).',
 						type: 'options',
 						options: [
 							{

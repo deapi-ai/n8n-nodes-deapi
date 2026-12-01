@@ -101,7 +101,7 @@ same deAPI credential (only the API key is used).
 |-----------|-------------|
 | **Model** | Loaded from `GET /v1/models` (chat models only). Defaults to `seed-2.0-mini`, the cheapest one |
 | **Maximum Number of Tokens** | Upper limit for the answer (reasoning tokens count toward it) |
-| **Reasoning Effort** | `none`, `minimal`, `low`, `medium`, `high`, `xhigh` (Extra High) or `max`. `none` and `minimal` turn reasoning off. Not every model accepts every value (for example `glm-5.3` takes only `low`, `high` and `max`). Model Default sends nothing |
+| **Reasoning Effort** | `none`, `minimal`, `low`, `medium`, `high`, `xhigh` (Extra High) or `max`. `none` turns reasoning off on most models. Not every model accepts every value (for example `glm-5.3` takes only `low`, `high` and `max`). Model Default sends nothing |
 | **Sampling Temperature**, **Top P**, **Timeout** | Standard options |
 
 The node never retries a chat request by itself, because deAPI bills every attempt. Streaming, tool calling (for
