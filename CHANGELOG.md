@@ -2,8 +2,18 @@
 
 ## [0.5.1] - 2026-12-01
 
+### Changed
+- **Operations that wait for a deAPI webhook take one input item per run.** Before, they processed only the first item and dropped the others silently; now they stop with an error before sending anything. To process several items, put a Loop Over Items node with Batch Size 1 in front of the deAPI node. Operations that answer right away (Web, the prompt boosters, Fast transcription) still process every item.
+- Labels follow the n8n UX guidelines: "Binary Field Name" fields are now "Input Data Field Name" (the parameter names are unchanged, so saved workflows are not affected), and the actions read "Generate speech", "Transcribe audio", "Remove image background", "Boost image prompt", "Boost video prompt" and "Generate video from audio".
+- Error messages say what happened and the error description says how to fix it (rate limit, unsupported resource, resolution format, Fast transcription not available, Web › Get Contents without content, the retired Video › Replace).
+- deAPI Trigger: a notice explains where to add the webhook URL in deAPI; "Trigger On" has no tooltip.
+- New example workflow `examples/deAPI_web_chat.json` (web search with the deAPI Chat Model, Get Contents, Fast transcription). The README describes what the older `deAPI_guide.json` covers and no longer quotes fixed Fast transcription limits (they are on docs.deapi.ai). Tested with n8n 2.50.3.
+- Lint runs in CI and before publishing, in the n8n strict mode.
+- Fast transcription is now available to all accounts; the limited-availability note was removed from the node and the README. A 404, or a 422 on `model`, still stops with a pointer to the Asynchronous mode.
+
 ### Fixed
-- Codex files follow the n8n node verification rules: the deAPI Chat Model codex file no longer has `subcategories` (the node keeps its place under AI › Language Models), the deAPI codex `nodeVersion` is `1.1`, matching the node version, and every codex `node` field has the `<package>.<node>` form (`n8n-nodes-deapi.deapi`, `n8n-nodes-deapi.deapiTrigger`, `n8n-nodes-deapi.deapiChatModel`).
+- The codex files are now part of the package (the build did not copy them, so n8n never read them) and follow the n8n node verification rules: the deAPI Chat Model codex is only in its codex file, with the `Development` category and without `subcategories`; the deAPI codex `nodeVersion` is `1.1`, matching the node version; every codex `node` field has the `<package>.<node>` form (`n8n-nodes-deapi.deapi`, `n8n-nodes-deapi.deapiTrigger`, `n8n-nodes-deapi.deapiChatModel`). The deAPI Chat Model is still offered on the Chat Model input of the AI Agent and the LLM chains.
+- The deAPI node no longer sets a redundant `defaultVersion`; new nodes still get node version 1.1.
 
 ## [0.5.0] - 2026-11-30
 

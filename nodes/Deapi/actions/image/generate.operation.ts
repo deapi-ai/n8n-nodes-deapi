@@ -478,8 +478,8 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		if (parts.length !== 2 || !Number.isFinite(width) || !Number.isFinite(height)) {
 			throw new NodeOperationError(
 				this.getNode(),
-				`Invalid resolution format: "${size}". Expected "WIDTHxHEIGHT".`,
-				{ itemIndex: i },
+				`Invalid resolution "${size}"`,
+				{ itemIndex: i, description: 'Use the WIDTHxHEIGHT format, for example 1024x768.' },
 			);
 		}
 	}

@@ -73,20 +73,6 @@ export class DeapiChatModel implements INodeType {
 		defaults: {
 			name: 'deAPI Chat Model',
 		},
-		codex: {
-			categories: ['assistant'],
-			subcategories: {
-				AI: ['Language Models', 'Root Nodes'],
-				'Language Models': ['Chat Models (Recommended)'],
-			},
-			resources: {
-				primaryDocumentation: [
-					{
-						url: 'https://github.com/deapi-ai/n8n-nodes-deapi?tab=readme-ov-file#chat-model',
-					},
-				],
-			},
-		},
 		inputs: [],
 		outputs: [NodeConnectionTypes.AiLanguageModel],
 		outputNames: ['Model'],

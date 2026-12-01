@@ -43,7 +43,7 @@ const properties: INodeProperties[] = [
 		default: 'async',
 	},
 	{
-		displayName: 'Binary Field Name',
+		displayName: 'Input Data Field Name',
 		name: 'binaryPropertyName',
 		type: 'string',
 		required: true,
@@ -54,7 +54,7 @@ const properties: INodeProperties[] = [
 	},
 	{
 		displayName:
-			'Fast transcription returns the text in the same request and detects the language itself. It is for short audio clips (current limits: docs.deapi.ai); use Asynchronous for longer audio. Fast transcription is in limited availability; accounts without access get a 404 or a 422 on the model.',
+			'Fast transcription returns the text in the same request and detects the language itself. It is for short audio clips (current limits: docs.deapi.ai); use Asynchronous for longer audio.',
 		name: 'syncNotice',
 		type: 'notice',
 		default: '',
@@ -250,11 +250,10 @@ async function transcribeSync(
 	if (statusCode === 404) {
 		throw new NodeOperationError(
 			this.getNode(),
-			'Fast transcription is not available for this account. Use the Asynchronous mode.',
+			'Fast transcription is not available for this request',
 			{
 				itemIndex: i,
-				description:
-					'Fast transcription is in limited availability; accounts without access get a 404 or a 422 on `model`.',
+				description: 'The API answered with HTTP 404. Use the Asynchronous mode.',
 			},
 		);
 	}
@@ -273,7 +272,7 @@ async function transcribeSync(
 			throw new NodeOperationError(this.getNode(), modelError, {
 				itemIndex: i,
 				description:
-					'Fast transcription is in limited availability; accounts without access get a 404 or a 422 on `model`. Use the Asynchronous mode.',
+					'Fast transcription is not available for this request (HTTP 422 on `model`). Use the Asynchronous mode.',
 			});
 		}
 	}

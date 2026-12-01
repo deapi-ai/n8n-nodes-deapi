@@ -109,14 +109,16 @@ describe('deAPI transport', () => {
 		);
 	});
 
-	it('should return custom message for 429 rate limit error', async () => {
+	it('should explain a 429 rate limit error, with the fix in the description', async () => {
 		const rateLimitError = new Error('Too Many Requests') as Error & { httpCode: string };
 		rateLimitError.httpCode = '429';
 		executeFunctionsMock.helpers.httpRequestWithAuthentication.mockRejectedValue(rateLimitError);
 
-		await expect(apiRequest.call(executeFunctionsMock, 'GET', '/models')).rejects.toThrow(
-			'Rate limit exceeded. Upgrade to Premium at https://app.deapi.ai/billing to remove daily caps.',
-		);
+		await expect(apiRequest.call(executeFunctionsMock, 'GET', '/models')).rejects.toMatchObject({
+			message: 'deAPI rate limit reached',
+			description:
+				'Wait and run the workflow again, or upgrade to Premium at https://app.deapi.ai/billing to remove daily caps.',
+		});
 	});
 
 	it('should re-throw node API errors unchanged', async () => {

@@ -86,15 +86,16 @@ describe('Deapi router', () => {
 		expect(result).toEqual([[{ json: { foo: 'bar' } }]]);
 	});
 
-	it('should return an error if the operation is not supported', async () => {
+	it('should return an error if the resource is not supported', async () => {
 		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) =>
 			parameter === 'resource' ? 'foo' : 'bar',
 		);
 		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }]);
 
-		await expect(router.call(mockExecuteFunctions)).rejects.toThrow(
-			'The operation "bar" is not supported!',
-		);
+		await expect(router.call(mockExecuteFunctions)).rejects.toMatchObject({
+			message: 'The resource "foo" is not supported',
+			description: expect.stringContaining('Select a resource from the list.'),
+		});
 	});
 
 	it('should loop over all items for non-waiting operations', async () => {
@@ -117,7 +118,7 @@ describe('Deapi router', () => {
 		]);
 	});
 
-	it('should process only first item for waiting operations', async () => {
+	it('should stop a waiting operation that receives more than one item, before any request', async () => {
 		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) =>
 			parameter === 'resource' ? 'image' : 'generate',
 		);
@@ -125,6 +126,23 @@ describe('Deapi router', () => {
 			{ json: { text: 'item 1' } },
 			{ json: { text: 'item 2' } },
 		]);
+		// Even with Continue On Fail: dropping items silently is what this check prevents
+		mockExecuteFunctions.continueOnFail.mockReturnValue(true);
+
+		await expect(router.call(mockExecuteFunctions)).rejects.toMatchObject({
+			message: 'This operation handles one item per run, but it received 2 items',
+			description: expect.stringContaining('Loop Over Items node with Batch Size 1'),
+		});
+		expect(mockImageGenerate).not.toHaveBeenCalled();
+		expect(mockExecuteFunctions.putExecutionToWait).not.toHaveBeenCalled();
+		mockExecuteFunctions.continueOnFail.mockReturnValue(false);
+	});
+
+	it('should run a waiting operation for a single item', async () => {
+		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) =>
+			parameter === 'resource' ? 'image' : 'generate',
+		);
+		mockExecuteFunctions.getInputData.mockReturnValue([{ json: { text: 'item 1' } }]);
 		mockImageGenerate.mockResolvedValueOnce([{ json: { response: 'foo' } }]);
 
 		const result = await router.call(mockExecuteFunctions);
@@ -151,18 +169,18 @@ describe('Deapi router', () => {
 		]);
 	});
 
-	it('should process only the first item for asynchronous transcription', async () => {
+	it('should stop asynchronous transcription that receives more than one item', async () => {
 		(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation((parameter: string) => {
 			if (parameter === 'resource') return 'audio';
 			if (parameter === 'transcriptionMode') return 'async';
 			return 'transcribe';
 		});
-		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }, { json: {} }]);
-		mockAudioTranscribe.mockResolvedValueOnce([{ json: {} }]);
+		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }, { json: {} }, { json: {} }]);
 
-		await router.call(mockExecuteFunctions);
-
-		expect(mockAudioTranscribe).toHaveBeenCalledTimes(1);
+		await expect(router.call(mockExecuteFunctions)).rejects.toThrow(
+			'This operation handles one item per run, but it received 3 items',
+		);
+		expect(mockAudioTranscribe).not.toHaveBeenCalled();
 	});
 
 	it('should stop a saved Video › Replace workflow with a clear message', async () => {
@@ -173,9 +191,10 @@ describe('Deapi router', () => {
 		mockExecuteFunctions.getInputData.mockReturnValue([{ json: {} }]);
 		mockExecuteFunctions.continueOnFail.mockReturnValue(false);
 
-		await expect(router.call(mockExecuteFunctions)).rejects.toThrow(
-			'Video replace was retired by deAPI; use video animation with reference images/videos — see https://docs.deapi.ai',
-		);
+		await expect(router.call(mockExecuteFunctions)).rejects.toMatchObject({
+			message: 'Video replace was retired by deAPI',
+			description: 'Use video animation with reference images or videos instead. See https://docs.deapi.ai',
+		});
 		expect(mockExecuteFunctions.putExecutionToWait).not.toHaveBeenCalled();
 		expect(mockExecuteFunctions.helpers.httpRequestWithAuthentication).not.toHaveBeenCalled();
 	});

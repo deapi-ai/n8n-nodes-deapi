@@ -43,7 +43,7 @@ const properties: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Binary Field Name',
+		displayName: 'Input Data Field Name',
 		name: 'binaryPropertyName',
 		type: 'string',
 		required: true,

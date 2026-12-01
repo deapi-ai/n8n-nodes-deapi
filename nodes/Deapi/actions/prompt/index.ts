@@ -15,13 +15,13 @@ export const description: INodeProperties[] = [
 			{
 				name: 'Image Prompt Booster',
 				value: 'boostImage',
-				action: 'Image prompt booster',
+				action: 'Boost image prompt',
 				description: 'Optimizes a prompt for text-to-image generation',
 			},
 			{
 				name: 'Video Prompt Booster',
 				value: 'boostVideo',
-				action: 'Video prompt booster',
+				action: 'Boost video prompt',
 				description: 'Optimizes a prompt for text-image-to-video generation',
 			},
 		],

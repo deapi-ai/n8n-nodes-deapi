@@ -38,7 +38,7 @@ const properties: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Binary Field Name for Audio',
+		displayName: 'Input Data Field Name for Audio',
 		name: 'audioBinaryProperty',
 		type: 'string',
 		default: 'data',
@@ -107,22 +107,6 @@ const properties: INodeProperties[] = [
 		default: {},
 		options: [
 			{
-				displayName: 'Binary Field Name for First Frame Image',
-				name: 'firstFrame',
-				type: 'string',
-				default: 'data1',
-				placeholder: 'e.g. data1',
-				description: 'The name of the binary field containing the first frame image',
-			},
-			{
-				displayName: 'Binary Field Name for Last Frame Image',
-				name: 'lastFrame',
-				type: 'string',
-				default: 'data2',
-				placeholder: 'e.g. data2',
-				description: 'The name of the binary field containing the last frame image',
-			},
-			{
 				displayName: 'Frames',
 				name: 'frames',
 				type: 'number',
@@ -133,6 +117,22 @@ const properties: INodeProperties[] = [
 					numberPrecision: 0,
 				},
 				default: 120,
+			},
+			{
+				displayName: 'Input Data Field Name for First Frame',
+				name: 'firstFrame',
+				type: 'string',
+				default: 'data1',
+				placeholder: 'e.g. data1',
+				description: 'The name of the binary field containing the first frame image',
+			},
+			{
+				displayName: 'Input Data Field Name for Last Frame',
+				name: 'lastFrame',
+				type: 'string',
+				default: 'data2',
+				placeholder: 'e.g. data2',
+				description: 'The name of the binary field containing the last frame image',
 			},
 			{
 				displayName: 'Resolution',
@@ -377,8 +377,8 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		if (parts.length !== 2 || !Number.isFinite(width) || !Number.isFinite(height)) {
 			throw new NodeOperationError(
 				this.getNode(),
-				`Invalid resolution format: "${size}". Expected "WIDTHxHEIGHT".`,
-				{ itemIndex: i },
+				`Invalid resolution "${size}"`,
+				{ itemIndex: i, description: 'Use the WIDTHxHEIGHT format, for example 1024x768.' },
 			);
 		}
 	}

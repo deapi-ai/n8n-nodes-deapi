@@ -63,7 +63,7 @@ const properties: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Binary Field Name For The First Frame',
+		displayName: 'Input Data Field Name for First Frame',
 		name: 'firstFrame',
 		type: 'string',
 		default: 'data',
@@ -145,19 +145,6 @@ const properties: INodeProperties[] = [
 		default: {},
 		options: [
 			{
-				displayName: 'Binary Field Name For The Last Frame',
-				name: 'lastFrame',
-				type: 'string',
-				default: 'data1',
-				placeholder: 'e.g. data',
-				description: 'The name of the binary field containing the last frame',
-				displayOptions: {
-					show: {
-						'/source': ['image'],
-					},
-				},
-			},
-			{
 				displayName: 'Frames',
 				name: 'Ltx1Frames',
 				type: 'number',
@@ -190,6 +177,19 @@ const properties: INodeProperties[] = [
 					},
 				},
 				default: 120,
+			},
+			{
+				displayName: 'Input Data Field Name for Last Frame',
+				name: 'lastFrame',
+				type: 'string',
+				default: 'data1',
+				placeholder: 'e.g. data',
+				description: 'The name of the binary field containing the last frame',
+				displayOptions: {
+					show: {
+						'/source': ['image'],
+					},
+				},
 			},
 			{
 				displayName: 'Negative Prompt',
@@ -572,8 +572,8 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 		if (parts.length !== 2 || !Number.isFinite(width) || !Number.isFinite(height)) {
 			throw new NodeOperationError(
 				this.getNode(),
-				`Invalid resolution format: "${size}". Expected "WIDTHxHEIGHT".`,
-				{ itemIndex: i },
+				`Invalid resolution "${size}"`,
+				{ itemIndex: i, description: 'Use the WIDTHxHEIGHT format, for example 1024x768.' },
 			);
 		}
 	}

@@ -152,8 +152,11 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	if (!includeText && !includeExcerpts && !includeSummary) {
 		throw new NodeOperationError(
 			this.getNode(),
-			'Turn on at least one of Include Text, Include Excerpts or Include Summary',
-			{ itemIndex: i },
+			'No page content selected',
+			{
+				itemIndex: i,
+				description: 'Turn on at least one of Include Text, Include Excerpts or Include Summary.',
+			},
 		);
 	}
 
