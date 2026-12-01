@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.1] - 2026-12-01
+
+### Fixed
+- Codex files follow the n8n node verification rules: the deAPI Chat Model codex file no longer has `subcategories` (the node keeps its place under AI › Language Models), the deAPI codex `nodeVersion` is `1.1`, matching the node version, and every codex `node` field has the `<package>.<node>` form (`n8n-nodes-deapi.deapi`, `n8n-nodes-deapi.deapiTrigger`, `n8n-nodes-deapi.deapiChatModel`).
+
 ## [0.5.0] - 2026-11-30
 
 ### Added
