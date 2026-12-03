@@ -72,8 +72,8 @@ embeddings) the node downloads that file and parses it into JSON fields. If the 
 ## Model lists
 
 Model dropdowns are loaded from `GET /models?filter[inference_types]=<type>&limit=100` (all pages), with the
-built-in lists as a fallback. `FluidSpeechPro` (Fast transcription) is not listed by the catalogue and stays a
-static id.
+built-in lists as a fallback. `FluidSpeechPro` (Fast transcription, `audio_sync2text`) is a static default, so
+the operation works without loading the list.
 
 ## Dashboard links
 
