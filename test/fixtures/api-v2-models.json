@@ -581,47 +581,6 @@
 			}
 		},
 		{
-			"slug": "gpt-image-1.5",
-			"name": "GPT Image 1.5",
-			"inference_types": [
-				"img2img",
-				"txt2img"
-			],
-			"info": {
-				"limits": {
-					"max_side": null,
-					"min_side": null,
-					"max_ratio": null,
-					"max_width": 1536,
-					"min_width": 1024,
-					"max_height": 1536,
-					"max_pixels": null,
-					"min_height": 1024,
-					"quality_options": [
-						"low",
-						"medium",
-						"high"
-					],
-					"resolution_step": 64,
-					"max_input_images": 2,
-					"dimension_multiple": null
-				},
-				"defaults": {
-					"width": 1024,
-					"height": 1024,
-					"prompt": "a",
-					"quality": "medium"
-				},
-				"features": {
-					"supports_steps": false,
-					"supports_quality": true,
-					"supports_guidance": false,
-					"supports_negative_prompt": false,
-					"supports_custom_output_size": false
-				}
-			}
-		},
-		{
 			"slug": "ZAnimeDistill_8Step_INT8",
 			"name": "Z-Anime Distill 8-Step INT8",
 			"inference_types": [
@@ -1296,6 +1255,6 @@
 		"current_page": 1,
 		"last_page": 1,
 		"per_page": 100,
-		"total": 36
+		"total": 35
 	}
 }
