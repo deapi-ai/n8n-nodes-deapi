@@ -1,6 +1,6 @@
 /**
  * Tests against real API responses saved in test/fixtures (no credentials in them):
- * - api-v2-models.json: GET /api/v2/models, all pages (2026-11-29)
+ * - api-v2-models.json: GET /api/v2/models, all pages (2026-11-29; the since-retired gpt-image-1.5 removed)
  * - web-search-response.json, web-contents-response.json: POST /api/v2/web/search and /web/contents
  */
 import { mockDeep } from 'jest-mock-extended';
