@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.2] - 2026-12-16
+
+### Changed
+- The Reasoning Effort description says that only `none` turns reasoning off, and on which models it does not; the README notes the `tool_choice` and stop limits of some chat models.
+- deAPI Chat Model: "Model Name or ID" is marked as required, and so is "Download Binary Result" on the deAPI Trigger (both always had a value; this only follows the n8n community node lint rule).
+
 ## [0.5.1] - 2026-12-01
 
 ### Changed
