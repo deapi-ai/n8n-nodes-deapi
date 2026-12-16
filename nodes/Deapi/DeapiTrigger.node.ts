@@ -77,6 +77,7 @@ export class DeapiTrigger implements INodeType {
 				displayName: 'Download Binary Result',
 				name: 'downloadBinary',
 				type: 'boolean',
+				required: true,
 				default: true,
 				description: 'Whether to download the binary file from result_url when job completes',
 				displayOptions: {
